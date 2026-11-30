@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>热点、情绪与右侧趋势交易实战全指南 · 5-Tab 交互战术沙盘</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1b2742;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.15);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 60px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px 0;
+    }
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .b-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .b-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
+
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0 4px;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+      box-shadow: 0 3px 12px rgba(56, 189, 248, 0.28);
+    }
+    html:not(.dark) .tab-btn.active { color: #ffffff; }
+
+    .tab-panel { display: none; margin-top: 18px; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Layout */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--surface), var(--surface-alt));
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .hero-banner h2 { font-size: 16px; margin-bottom: 6px; color: var(--amber); }
+    .hero-banner p { font-size: 13.5px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li { font-size: 13.8px; color: var(--text); }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+    .muted { color: var(--muted) !important; font-size: 12.8px !important; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.2px; }
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(148, 163, 184, 0.05); }
+
+    /* SVG Container */
+    .svg-box {
+      background: #0f172a;
+      border: 1px solid #263554;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; min-width: 680px; }
+
+    /* Interactive Tools */
+    .calc-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .form-input {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .radio-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .opt-chip {
+      flex: 1;
+      min-width: 110px;
+      text-align: center;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .opt-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .result-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .check-item.done {
+      opacity: 0.65;
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .check-item.done .check-box { background: var(--emerald); border-color: var(--emerald); color: #0b1120; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <a href="./index.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;">← 书架</a>
+        <h1>🔥 热点、情绪与右侧趋势交易实战全指南</h1>
+        <span class="badge b-amber">平行战术库 · 与价值主榜物理隔离</span>
+      </div>
+      <div class="actions">
+        <button class="pill-btn" onclick="document.documentElement.classList.toggle('dark')">🌓 切换深色/护眼</button>
+        <button class="pill-btn" onclick="window.print()">🖨️ 打印手册</button>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="nav-tabs" id="mainTabs">
+        <button class="tab-btn active" onclick="switchTab(0)">🧭 1. 双轨隔离与四大门派</button>
+        <button class="tab-btn" onclick="switchTab(1)">🚀 2. 产业趋势右侧 SOP (主力重器)</button>
+        <button class="tab-btn" onclick="switchTab(2)">🌡️ 3. A股情绪五季 & 实时诊断仪</button>
+        <button class="tab-btn" onclick="switchTab(3)">🛡️ 4. 保命数学 & 以损定仓精算器</button>
+        <button class="tab-btn" onclick="switchTab(4)">📋 5. 盘后15分钟打卡 & 十大红牌</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 0 ==================== -->
+    <section class="tab-panel active" id="panel-0">
+      <div class="hero-banner">
+        <h2>⚡ 核心铁律：纯做价值能大成，纯做趋势热点也能大成，唯独「两套逻辑混搭」必死无疑！</h2>
+        <p>短线追高被套后翻财报安慰自己“装死做股东”，或左侧买好股后用短线盘感“破位割在地板上”，是散户亏损的头号根源。进入本手册前，请先锁死双账户物理隔离防火墙。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;border-top:3px solid var(--emerald);">
+          <h3>🏛️ 主账户：85% 压舱石（基本面价值体系）</h3>
+          <ul>
+            <li><strong>底层定位</strong>：资产长期稳健复利底盘，吃企业自由现金流、高分红回购与极端恐慌错杀修复。</li>
+            <li><strong>操作节奏</strong>：左侧分档低吸（越跌赔率越高），一年只重锤几次，时间是朋友。</li>
+            <li><strong>绝对禁令</strong>：严禁拿主账户资金去救投机小账户的亏损！</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-bottom:0;border-top:3px solid var(--accent);">
+          <h3>⚡ 卫星账户：15% 游骑兵（右侧趋势与热点体系）</h3>
+          <ul>
+            <li><strong>底层定位</strong>：独立券商小账户运行，捕捉大级别产业主升浪与事件预期差高弹性波段。</li>
+            <li><strong>操作节奏</strong>：右侧确认才开枪，<strong>只顺势浮盈加码，绝不向下补仓摊平亏损</strong>，触发止损无脑立斩。</li>
+            <li><strong>绝对禁令</strong>：买错的热点票到止损线必须砍，<strong>严禁“过户”转成长期价值股装死！</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3>🪞 镜像对立表：出手前 3 秒钟想清你在用哪只手开火</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>核心维度</th>
+                <th>🏛️ 基本面左侧价值流派</th>
+                <th>🔥 热点与右侧趋势动量流派</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>赚钱来源</strong></td>
+                <td>企业内生自由现金流 + 悲观均值回归</td>
+                <td><strong>流动性溢价 + 叙事预期差扩散 + 多头资金抢筹合力</strong></td>
+              </tr>
+              <tr>
+                <td><strong>核心标尺</strong></td>
+                <td>真实内生回报率、重置成本、分红率</td>
+                <td><strong>成交额放大倍数、相对价格强度（RPS）、筹码干净度、情绪水位</strong></td>
+              </tr>
+              <tr>
+                <td><strong>买点与加仓</strong></td>
+                <td>左侧逆向接飞刀，跌入更深击球区加仓</td>
+                <td><strong>右侧突破确认才买；只在浮盈验证正确时顺势加仓</strong></td>
+              </tr>
+              <tr>
+                <td><strong>风控底线</strong></td>
+                <td>怕商业逻辑证伪，不怕短期价格波动</td>
+                <td>怕流动性退潮与破位，<strong>看错无条件砍仓（亏损锁死在 -6% 至 -8% 内）</strong></td>
+              </tr>
+              <tr>
+                <td><strong>期望数学结构</strong></td>
+                <td>高胜率（70%+）× 中高赔率</td>
+                <td><strong>允许 40%—50% 胜率 × 靠 3:1 以上高盈亏比（小亏大赚）赢面</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔄 索罗斯「反身性原理」图解：为什么泡沫不是错，股价暴涨会反过来创造基本面？</h3>
+        <p class="muted" style="margin-bottom:8px;">右侧趋势交易者赚的就是中间「自我强化主升浪」最肥美的一段鱼身，并在右侧买盘耗尽信号出现时按移动止盈铁律跳车：</p>
+        <div class="svg-box">
+          <svg viewBox="0 0 920 210" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+              </marker>
+              <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+              </marker>
+            </defs>
+            <!-- Step 1 -->
+            <rect x="16" y="38" width="185" height="130" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="108" y="65" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">① 0→1 奇点点火期</text>
+            <text x="108" y="92" fill="#e2e8f0" font-size="12" text-anchor="middle">新技术/政策/断供涨价苗头</text>
+            <text x="108" y="114" fill="#94a3b8" font-size="11.5" text-anchor="middle">聪明钱率先抢筹领头羊</text>
+            <text x="108" y="142" fill="#34d399" font-size="11.5" font-weight="bold" text-anchor="middle">🎯 右侧 VCP 首波上车点</text>
+
+            <line x1="205" y1="103" x2="238" y2="103" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-sky)"/>
+
+            <!-- Step 2 -->
+            <rect x="244" y="24" width="220" height="158" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+            <text x="354" y="52" fill="#6ee7b7" font-size="13.5" font-weight="bold" text-anchor="middle">② 反身性自我强化主升浪</text>
+            <text x="354" y="78" fill="#f1f5f9" font-size="12" text-anchor="middle">股价翻倍 → 媒体研报全网破圈</text>
+            <text x="354" y="100" fill="#f1f5f9" font-size="12" text-anchor="middle">→ 高位极低成本定增/转债扩产</text>
+            <text x="354" y="122" fill="#f1f5f9" font-size="12" text-anchor="middle">→ 客户抢签单，季报真实暴增！</text>
+            <text x="354" y="152" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">🔥 鱼身最肥段：沿均线死拿</text>
+
+            <line x1="468" y1="103" x2="501" y2="103" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-sky)"/>
+
+            <!-- Step 3 -->
+            <rect x="507" y="38" width="185" height="130" rx="10" fill="#451a03" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="599" y="65" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">③ 全场一致高潮顶</text>
+            <text x="599" y="92" fill="#e2e8f0" font-size="12" text-anchor="middle">全行业疯狂扩产、散户满仓</text>
+            <text x="599" y="114" fill="#94a3b8" font-size="11.5" text-anchor="middle">潜在买盘耗尽，天量滞涨</text>
+            <text x="599" y="142" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">⚠️ 分批主动止盈撤退区</text>
+
+            <line x1="696" y1="103" x2="729" y2="103" stroke="#fb7185" stroke-width="2" marker-end="url(#arr-rose)"/>
+
+            <!-- Step 4 -->
+            <rect x="735" y="38" width="170" height="130" rx="10" fill="#4c0519" stroke="#fb7185" stroke-width="1.5"/>
+            <text x="820" y="65" fill="#fb7185" font-size="13" font-weight="bold" text-anchor="middle">④ 负反馈坍塌杀跌</text>
+            <text x="820" y="92" fill="#e2e8f0" font-size="12" text-anchor="middle">业绩虽增50%但低于80%预期</text>
+            <text x="820" y="114" fill="#fda4af" font-size="11.5" text-anchor="middle">破20日/50日线机构踩踏</text>
+            <text x="820" y="142" fill="#fb7185" font-size="11.5" font-weight="bold" text-anchor="middle">☠️ 清仓空仓，严禁抄底</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚔️ 四大实战门派对比：为什么首推你主修「产业趋势右侧动量派」？</h3>
+        <div class="grid-4" style="margin-bottom:0;">
+          <div class="kpi-box" style="border-top:3px solid var(--emerald);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>① 产业趋势动量派</strong>
+              <span class="badge b-emerald">五星首推</span>
+            </div>
+            <p class="muted"><strong>代表</strong>：欧奈尔 / 米勒维尼 / 德鲁肯米勒<br><strong>周期</strong>：1—6 个月波段主升<br><strong>优势</strong>：收盘复盘15分钟不盯分时，与你深厚的产业链研究功底是王炸组合！</p>
+          </div>
+          <div class="kpi-box" style="border-top:3px solid var(--accent);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>② 事件预期差催化派</strong>
+              <span class="badge b-accent">四星互补</span>
+            </div>
+            <p class="muted"><strong>代表</strong>：买预期、卖事实（Event-Driven）<br><strong>周期</strong>：1—4 周窗口期<br><strong>优势</strong>：抓突发断供涨价函、重磅政策与新品映射，用产业常识过滤伪概念。</p>
+          </div>
+          <div class="kpi-box" style="border-top:3px solid var(--purple);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>③ 量价结构突破派</strong>
+              <span class="badge b-purple">择时底座</span>
+            </div>
+            <p class="muted"><strong>代表</strong>：利弗莫尔 / 威科夫吸筹派发<br><strong>周期</strong>：数周—数月<br><strong>优势</strong>：完全客观的阻力突破、地量洗盘与均线止损工具，给买卖定精准刻度。</p>
+          </div>
+          <div class="kpi-box" style="border-top:3px solid var(--rose);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>④ A股超短游资龙头派</strong>
+              <span class="badge b-rose">防割必读</span>
+            </div>
+            <p class="muted"><strong>代表</strong>：《养家心法》/ 连板情绪接力<br><strong>周期</strong>：1—5 天隔日超短<br><strong>定位</strong>：早盘盯竞价极耗心神；<strong>看懂其五季周期防高位接盘即可，慎玩纯打板</strong>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1 ==================== -->
+    <section class="tab-panel" id="panel-1">
+      <div class="hero-banner" style="border-left-color:var(--emerald);">
+        <h2 style="color:var(--emerald);">🚀 王炸主力战法：用产业认知选大主线，用右侧 VCP 等风来，用移动止盈吃满鱼身</h2>
+        <p>彻底解决左侧价值两大痛点：① 景气好赛道估值一直贵、干瞪眼踏空大牛市；② 买在便宜底部却无催化横盘两年磨光耐心。</p>
+      </div>
+
+      <div class="card">
+        <h3>📈 第一关：温斯坦/米勒维尼「股价四阶段生命周期图」—— 100% 仓位只做第二阶段！</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stage Zones -->
+            <rect x="20" y="20" width="210" height="250" rx="8" fill="rgba(148,163,184,0.08)" stroke="#334155" stroke-dasharray="4 4"/>
+            <rect x="236" y="20" width="290" height="250" rx="8" fill="rgba(16,185,129,0.11)" stroke="#10b981" stroke-width="1.8"/>
+            <rect x="532" y="20" width="190" height="250" rx="8" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-dasharray="4 4"/>
+            <rect x="728" y="20" width="172" height="250" rx="8" fill="rgba(244,63,94,0.10)" stroke="#f43f5e" stroke-dasharray="4 4"/>
+
+            <!-- Stage Titles -->
+            <text x="125" y="44" fill="#94a3b8" font-size="13" font-weight="bold" text-anchor="middle">第一阶段：筑底休眠期</text>
+            <text x="125" y="62" fill="#64748b" font-size="11.5" text-anchor="middle">右侧不碰（省时间成本）</text>
+
+            <text x="381" y="44" fill="#34d399" font-size="14" font-weight="bold" text-anchor="middle">🎯 第二阶段：上升推进期（唯一开火区）</text>
+            <text x="381" y="62" fill="#6ee7b7" font-size="11.5" text-anchor="middle">均线多头向上 · 放量突破 · 回调缩量低点抬高</text>
+
+            <text x="627" y="44" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">第三阶段：高位派发期</text>
+            <text x="627" y="62" fill="#fcd34d" font-size="11.5" text-anchor="middle">天量宽幅巨震滞涨 · 分批撤退</text>
+
+            <text x="814" y="44" fill="#fb7185" font-size="13" font-weight="bold" text-anchor="middle">☠️ 第四阶段：破位杀跌期</text>
+            <text x="814" y="62" fill="#fda4af" font-size="11.5" text-anchor="middle">200日线压制 · 严禁抄底补仓</text>
+
+            <!-- 200-day MA (Red smooth curve) -->
+            <path d="M 30 225 Q 130 232, 235 218 T 480 140 Q 610 95, 725 118 T 890 215" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6 3"/>
+            <!-- 50-day MA (Amber curve) -->
+            <path d="M 30 220 Q 140 226, 240 202 C 310 175, 410 115, 520 82 Q 625 65, 715 105 L 885 235" fill="none" stroke="#fbbf24" stroke-width="2"/>
+            <!-- Price Line (Cyan sharp path) -->
+            <polyline points="30,228 65,208 98,234 135,210 172,230 205,212 228,218 255,172 282,186 325,138 358,150 408,98 442,110 498,64 548,96 585,58 622,102 662,62 702,112 742,148 772,126 815,188 845,172 888,244" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- Breakout Buy Callout -->
+            <circle cx="255" cy="172" r="6" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
+            <text x="262" y="164" fill="#34d399" font-size="12" font-weight="bold">⚡ 突破箱体首买点</text>
+
+            <circle cx="358" cy="150" r="5" fill="#34d399"/>
+            <text x="364" y="165" fill="#6ee7b7" font-size="11.5">VCP 缩量二买加码</text>
+
+            <circle cx="725" cy="128" r="6" fill="#fb7185" stroke="#ffffff" stroke-width="2"/>
+            <text x="735" y="122" fill="#fb7185" font-size="12" font-weight="bold">破颈线无脑清仓</text>
+
+            <!-- Legend -->
+            <line x1="40" y1="290" x2="70" y2="290" stroke="#38bdf8" stroke-width="3"/>
+            <text x="76" y="294" fill="#cbd5e1" font-size="12">股价走势</text>
+            <line x1="160" y1="290" x2="190" y2="290" stroke="#fbbf24" stroke-width="2"/>
+            <text x="196" y="294" fill="#cbd5e1" font-size="12">50日均线（中期趋势线）</text>
+            <line x1="360" y1="290" x2="390" y2="290" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6 3"/>
+            <text x="396" y="294" fill="#cbd5e1" font-size="12">200日均线（牛熊分界生命线）</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔬 第二关：外科手术级买点 —— 波动率收缩形态（VCP）与地量枢纽突破图谱</h3>
+        <p style="margin-bottom:8px;">为什么散户一追突破就吃大面？因为追在了振幅宽阔、获利浮筹还没洗干净的假突破上！真正的黄金买点必须同时满足：<strong>① 回调深度逐波减半收敛（如 -22% → -11% → -4.5%）；② 末端成交量萎缩至地量（卖盘枯竭）；③ 倍量阳线放量冲破阻力枢纽线。</strong></p>
+        <div class="svg-box">
+          <svg viewBox="0 0 920 335" xmlns="http://www.w3.org/2000/svg">
+            <!-- Pivot Resistance Line -->
+            <line x1="140" y1="95" x2="770" y2="95" stroke="#c084fc" stroke-width="2" stroke-dasharray="7 4"/>
+            <text x="148" y="85" fill="#c084fc" font-size="12.5" font-weight="bold">阻力枢纽线（Pivot Line · 多次冲击未破的箱体顶沿）</text>
+
+            <!-- Prior Uptrend + 3 Contractions -->
+            <path d="M 40 215 L 155 96 Q 225 198, 295 186 Q 345 140, 385 97 Q 435 148, 475 142 Q 515 115, 545 97 Q 575 116, 602 114 L 632 99 L 668 52 L 735 32" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <!-- Contraction Brackets -->
+            <line x1="255" y1="96" x2="255" y2="188" stroke="#94a3b8" stroke-dasharray="3 3"/>
+            <text x="255" y="206" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle">第1波洗盘 T1: -22%</text>
+
+            <line x1="455" y1="96" x2="455" y2="144" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+            <text x="455" y="164" fill="#cbd5e1" font-size="12" font-weight="bold" text-anchor="middle">第2波收敛 T2: -11%</text>
+
+            <line x1="600" y1="96" x2="600" y2="115" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="600" y="136" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">第3波紧致 T3: -4.5%</text>
+
+            <!-- Tight Stop Line -->
+            <line x1="575" y1="118" x2="725" y2="118" stroke="#fb7185" stroke-width="2"/>
+            <text x="732" y="122" fill="#fb7185" font-size="12" font-weight="bold">🛡️ 紧致硬止损位（仅 -5.5%，亏小钱！）</text>
+
+            <!-- Exact Breakout Point -->
+            <circle cx="642" cy="85" r="7" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
+            <text x="655" y="76" fill="#34d399" font-size="13" font-weight="bold">🎯 放量突破唯一扣扳机点！</text>
+
+            <!-- +2R Profit Lock -->
+            <circle cx="715" cy="38" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="728" y="42" fill="#fbbf24" font-size="12" font-weight="bold">💰 +2R (+11%) 卖1/3锁利，余仓提保本损</text>
+
+            <!-- Divider -->
+            <line x1="30" y1="228" x2="890" y2="228" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="42" y="248" fill="#94a3b8" font-size="12" font-weight="bold">成交量指纹（Volume）：</text>
+
+            <!-- Volume Bars -->
+            <!-- Uptrend high vol -->
+            <rect x="85" y="258" width="14" height="58" fill="#38bdf8" opacity="0.7"/>
+            <rect x="115" y="248" width="14" height="68" fill="#38bdf8" opacity="0.8"/>
+            <rect x="145" y="242" width="14" height="74" fill="#38bdf8"/>
+            <!-- T1 medium vol -->
+            <rect x="210" y="268" width="14" height="48" fill="#64748b"/>
+            <rect x="250" y="276" width="14" height="40" fill="#64748b"/>
+            <rect x="330" y="262" width="14" height="54" fill="#38bdf8" opacity="0.75"/>
+            <!-- T2 lower vol -->
+            <rect x="420" y="284" width="14" height="32" fill="#64748b"/>
+            <rect x="460" y="288" width="14" height="28" fill="#64748b"/>
+            <rect x="515" y="272" width="14" height="44" fill="#38bdf8" opacity="0.75"/>
+            <!-- T3 Dry-up extreme low vol -->
+            <rect x="572" y="299" width="13" height="17" fill="#fbbf24"/>
+            <rect x="594" y="302" width="13" height="14" fill="#fbbf24"/>
+            <rect x="615" y="303" width="13" height="13" fill="#fbbf24"/>
+            <text x="598" y="293" fill="#fbbf24" font-size="11.5" font-weight="bold" text-anchor="middle">地量枯竭（抛压归零）</text>
+            <!-- Breakout Spike Vol -->
+            <rect x="640" y="238" width="18" height="78" fill="#34d399"/>
+            <rect x="668" y="246" width="16" height="70" fill="#34d399" opacity="0.85"/>
+            <text x="752" y="262" fill="#34d399" font-size="12" font-weight="bold">🔥 2.2倍均量放量红柱确认真突破！</text>
+            <!-- 50d Avg Vol Line -->
+            <line x1="70" y1="276" x2="720" y2="276" stroke="#94a3b8" stroke-dasharray="4 4"/>
+            <text x="726" y="280" fill="#64748b" font-size="11">50日均量线</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>🏆 第三关：真假主线三级鉴定尺</h3>
+          <ul>
+            <li><span class="badge b-emerald">S级超级主线（重锤 2—6 个月）</span>：科技代际革命或国家级大政，行业渗透率正从 <code>5% → 25%</code> 加速爬坡；盘面必有 <strong>500亿—2000亿市值的「容量趋势中军」百亿成交持续新高</strong>（机构游资共识）。</li>
+            <li><span class="badge b-accent">A级波段支线（中仓 2—4 周）</span>：大宗供给突发不可抗力涨价函、单季业绩断层超预期、重磅行业催化落地前夕。</li>
+            <li><span class="badge b-rose">B级电风扇一日游（直接拉黑）</span>：花边新闻、生造名词、无真实订单支撑的高开低走蹭概念票。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>👑 第四关：RPS 擒贼只擒王（拒绝补涨幻觉）</h3>
+          <ul>
+            <li><strong>什么是相对价格强度（RPS）</strong>：过去 60/120 天涨幅跑赢全市场多少百分比的股票。真正主升浪翻倍牛股启动时，<strong>RPS 几乎全部 ≥ 87</strong>。</li>
+            <li><strong>改掉左侧坏毛病</strong>：千万别嫌行业龙头涨了 35% 太贵，跑去买同板块还没涨、看似便宜的老四老五！</li>
+            <li><strong>残酷真相</strong>：大资金最先抢的一定是逻辑最硬的真龙头。板块调整时龙头只跌 8% 继续新高，后排便宜跟风股直接阴跌破位。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2 ==================== -->
+    <section class="tab-panel" id="panel-2">
+      <div class="card">
+        <h3>🌡️ 盘后 30 秒交互工具：A股情绪五季客观诊断仪</h3>
+        <p class="muted" style="margin-bottom:14px;">点选今日收盘后的 4 项客观盘面事实，自动判定当前市场处于哪一季，防止在退潮期盲目接飞刀：</p>
+        <div class="calc-grid">
+          <div>
+            <div class="form-group">
+              <label>1. 两市总成交额变化（对比近 5 日均量）</label>
+              <div class="radio-row" data-group="vol">
+                <div class="opt-chip" data-val="-1" onclick="pickWeather(this)">极度缩量地量</div>
+                <div class="opt-chip selected" data-val="1" onclick="pickWeather(this)">温和放量 (+10%~25%)</div>
+                <div class="opt-chip" data-val="2" onclick="pickWeather(this)">爆出天量狂热</div>
+                <div class="opt-chip" data-val="-2" onclick="pickWeather(this)">高位放量滞涨/缩量阴跌</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>2. 跌停家数与高位股亏钱效应</label>
+              <div class="radio-row" data-group="limitdown">
+                <div class="opt-chip selected" data-val="2" onclick="pickWeather(this)">跌停 &lt;5 家，几乎无核按钮</div>
+                <div class="opt-chip" data-val="0" onclick="pickWeather(this)">跌停 5~15 家，局部高低切换</div>
+                <div class="opt-chip" data-val="-3" onclick="pickWeather(this)">出现天地板/中位股批量一字跌停</div>
+                <div class="opt-chip" data-val="-1" onclick="pickWeather(this)">连跌多日后跌停开始锐减</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>3. 昨日涨停股今日平均表现（接力溢价率）</label>
+              <div class="radio-row" data-group="premium">
+                <div class="opt-chip" data-val="-2" onclick="pickWeather(this)">普遍低开闷杀 (&lt; -1%)</div>
+                <div class="opt-chip selected" data-val="2" onclick="pickWeather(this)">稳健正溢价 (+2% ~ +4%)</div>
+                <div class="opt-chip" data-val="3" onclick="pickWeather(this)">全线缩量一字加速涨停潮</div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>4. 主线清晰度与朋友圈舆情热度</label>
+              <div class="radio-row" data-group="theme">
+                <div class="opt-chip" data-val="-1" onclick="pickWeather(this)">电风扇乱转，股吧一片绝望销户</div>
+                <div class="opt-chip selected" data-val="2" onclick="pickWeather(this)">1~2条清晰主线，中军先锋齐涨</div>
+                <div class="opt-chip" data-val="4" onclick="pickWeather(this)">全网刷屏吹票，边缘垃圾股全涨停</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-panel" id="weatherResultBox">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🧭 A股情绪五季全景对照表 & 题材四大生态位</h3>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>情绪季节</th>
+                <th>客观盘面指纹</th>
+                <th>职业游资动作</th>
+                <th>你的游骑兵账户铁律</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge b-accent">❄️ 1. 冰点绝望期</span></td>
+                <td>极致缩量，连板高度卡死在 2—3 板，昨日涨停次日普遍闷杀</td>
+                <td>空仓喝茶，极小仓拿新首板探路</td>
+                <td><strong>空仓观望</strong>，整理好基本面优质股右侧观察池</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-emerald">🌱 2. 试错回暖期</span></td>
+                <td>跌停锐减，出现破局高标或新板块集体倍量异动，溢价转正</td>
+                <td>先锋资金试仓新主线前排</td>
+                <td><strong>小仓位（游骑兵账户 15%—25%）试仓最强主线领头羊</strong></td>
+              </tr>
+              <tr>
+                <td><span class="badge b-emerald">🔥 3. 主升发酵期</span></td>
+                <td>两市显著放量，容量中军趋势新高 + 连板梯队助攻完整，分歧即买点</td>
+                <td>重仓锁仓核心龙头吃最肥鱼身</td>
+                <td><strong>黄金进攻期！</strong> 浮盈顺势加码，沿 10日/20日线抱紧主线</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-amber">🎆 4. 一致高潮期</span></td>
+                <td>板块批量一字涨停潮，后排杂毛补涨，全网大V散户沸腾抢筹</td>
+                <td>借最高流动性边拉边撤分批派发</td>
+                <td><strong>只卖不买！</strong> 严禁追高开新仓，持仓主动兑现 1/2 锁利</td>
+              </tr>
+              <tr>
+                <td><span class="badge b-rose">🩸 5. 核按钮退潮期</span></td>
+                <td>龙头断板天地板，中位跟风批量跌停，炸板率 &gt;40%，亏钱传染</td>
+                <td>不计成本砍仓出逃</td>
+                <td><strong>强制空仓一票否决！</strong> 严禁翘跌停板接飞刀</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:0;">
+          <div class="kpi-box" style="border-left:3px solid var(--emerald);">
+            <strong>🐋 容量趋势中军（首推！）</strong>
+            <p class="muted" style="margin-top:4px;">300亿—2000亿市值，单日成交50亿—150亿。沿均线进二退一走趋势翻倍，进出从容，最适合基本面+趋势双轮驱动。</p>
+          </div>
+          <div class="kpi-box" style="border-left:3px solid var(--amber);">
+            <strong>🚩 空间连板总龙（风向标）</strong>
+            <p class="muted" style="margin-top:4px;">小盘高连板旗手。哪怕你不买它，也必须把它加入自选股当“煤矿里的金丝雀”——它不死主线不止，它天地板全板块撤退。</p>
+          </div>
+          <div class="kpi-box" style="border-left:3px solid var(--accent);">
+            <strong>⚡ 20cm 弹性先锋</strong>
+            <p class="muted" style="margin-top:4px;">创业板/科创板核心票。当主板龙头一字封死买不进时，资金涌入的正宗高弹性套利口。</p>
+          </div>
+          <div class="kpi-box" style="border-left:3px solid var(--rose);">
+            <strong>🚫 后排跟风杂毛（拉黑）</strong>
+            <p class="muted" style="margin-top:4px;">蹭概念、涨最慢、图形散乱。涨时喝汤、退潮第一个跌停闷杀，终身不碰。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3 ==================== -->
+    <section class="tab-panel" id="panel-3">
+      <div class="card">
+        <h3>🧮 下单前 10 秒钟必算：「以损定仓」与分批止盈实时精算器</h3>
+        <p class="muted" style="margin-bottom:14px;">告别拍脑袋决定买多少！输入你的游骑兵账户本金、计划买入价与技术止损价，系统按机构风控铁律自动反推最大允许买入股数与止盈目标位：</p>
+        <div class="calc-grid">
+          <div>
+            <div class="form-group">
+              <label>游骑兵独立账户总本金（人民币 元）</label>
+              <input type="number" id="inpCapital" class="form-input" value="200000" step="10000" oninput="calcPosition()">
+            </div>
+            <div class="form-group">
+              <label>单笔交易允许损失总账户净值的上限（风险档位）</label>
+              <div class="radio-row" id="riskTierRow">
+                <div class="opt-chip" data-risk="0.0075" onclick="pickRisk(this)">0.75%（试错磨合档）</div>
+                <div class="opt-chip selected" data-risk="0.01" onclick="pickRisk(this)">1.00%（标准实战档）</div>
+                <div class="opt-chip" data-risk="0.015" onclick="pickRisk(this)">1.50%（S级主线重锤）</div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>计划右侧突破买入价（元）</label>
+                <input type="number" id="inpEntry" class="form-input" value="25.00" step="0.1" oninput="calcPosition()">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>技术硬止损价（元 · 平台下沿）</label>
+                <input type="number" id="inpStop" class="form-input" value="23.60" step="0.1" oninput="calcPosition()">
+              </div>
+            </div>
+          </div>
+
+          <div class="result-panel" id="posResultBox">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <h3>🕳️ 亏损回本非线性深渊表（Python 核验）</h3>
+          <p class="muted" style="margin-bottom:10px;">为什么右侧趋势交易第一天条是“把亏损死死砍在 -7% 以内”？</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>单笔浮亏幅度</th><th>回本所需后续涨幅</th><th>实战状态诊断</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>-5.0%</strong></td><td style="color:var(--emerald);font-weight:700;">+5.26%</td><td>擦破皮，一次小波段即填平</td></tr>
+                <tr><td><strong>-7.0%</strong></td><td style="color:var(--emerald);font-weight:700;">+7.53%</td><td><strong>米勒维尼铁律上限红线</strong></td></tr>
+                <tr><td><strong>-10.0%</strong></td><td style="color:var(--amber);font-weight:700;">+11.11%</td><td>高波动票极限容忍边界</td></tr>
+                <tr><td><strong>-20.0%</strong></td><td style="color:var(--amber);font-weight:700;">+25.00%</td><td>伤筋动骨，散户开始放弃止损装死</td></tr>
+                <tr><td><strong>-30.0%</strong></td><td style="color:var(--rose);font-weight:700;">+42.86%</td><td>需抓中期大牛股才能解套</td></tr>
+                <tr><td><strong>-50.0%</strong></td><td style="color:var(--rose);font-weight:700;">+100.00%</td><td><strong>腰斩需翻倍！退潮妖股永难翻身</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h3>🎲 胜率 × 盈亏比期望矩阵（1R = 1次标准止损额）</h3>
+          <p class="muted" style="margin-bottom:10px;">哪怕 10 次看错 6 次（40% 胜率），只要做到 3:1 盈亏比，长期数学期望依然暴赚：</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>胜率 \ 盈亏比</th><th>1.5 : 1</th><th>2.0 : 1</th><th>3.0 : 1 (标准)</th><th>4.0 : 1 (主升)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>35% 胜率</strong></td><td style="color:var(--rose);">-0.13R</td><td>+0.05R</td><td style="color:var(--emerald);font-weight:700;">+0.40R</td><td style="color:var(--emerald);font-weight:700;">+0.75R</td></tr>
+                <tr><td><strong>40% 胜率</strong></td><td>0.00R</td><td>+0.20R</td><td style="color:var(--emerald);font-weight:700;">+0.60R</td><td style="color:var(--emerald);font-weight:700;">+1.00R</td></tr>
+                <tr><td><strong>45% 胜率</strong></td><td>+0.12R</td><td>+0.35R</td><td style="color:var(--emerald);font-weight:700;">+0.80R</td><td style="color:var(--emerald);font-weight:700;">+1.25R</td></tr>
+                <tr><td><strong>50% 胜率</strong></td><td>+0.25R</td><td style="color:var(--emerald);font-weight:700;">+0.50R</td><td style="color:var(--emerald);font-weight:700;">+1.00R</td><td style="color:var(--emerald);font-weight:700;">+1.50R</td></tr>
+                <tr><td><strong>60% 胜率</strong></td><td style="color:var(--emerald);font-weight:700;">+0.50R</td><td style="color:var(--emerald);font-weight:700;">+0.80R</td><td style="color:var(--emerald);font-weight:700;">+1.40R</td><td style="color:var(--emerald);font-weight:700;">+2.00R</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3>✂️ 三大无感情卖出铁尺（彻底解决“拿不住牛股”与“坐过山车”）</h3>
+        <div class="grid-3" style="margin-bottom:0;">
+          <div class="kpi-box" style="border-top:3px solid var(--rose);">
+            <strong>1. 保命硬止损尺（防大亏）</strong>
+            <p class="muted" style="margin-top:6px;">跌破紧致平台下沿或突破大阳线最低价（最大不超过 -7%~-8%），盘中无脑砍仓，绝不找借口看财报。</p>
+          </div>
+          <div class="kpi-box" style="border-top:3px solid var(--amber);">
+            <strong>2. 时间止损尺（防死鱼）</strong>
+            <p class="muted" style="margin-top:6px;">右侧突破买入后连续 <strong>5—8 个交易日</strong> 毫无冲劲、量能重归死寂，说明是假突破，平推离场换真龙头。</p>
+          </div>
+          <div class="kpi-box" style="border-top:3px solid var(--emerald);">
+            <strong>3. +2R 卖1/3保本 + 均线移动止盈</strong>
+            <p class="muted" style="margin-top:6px;">涨满 <strong>2倍止损额（如 +12%）先卖 1/3 锁利</strong>，余仓止损上移至成本价立于不败；随后沿 10日/20日均线死拿吃满主升浪，破线或天量长上影清仓！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4 ==================== -->
+    <section class="tab-panel" id="panel-4">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <h3 style="margin-bottom:0;">📋 每日收盘后 15 分钟标准作业（SOP）打卡清单</h3>
+          <button class="pill-btn" onclick="resetChecklist()">🔄 重置今日打卡</button>
+        </div>
+        <p class="muted" style="margin-bottom:14px;">95% 的工作在 15:00 收盘后完成，盘中只做无感情的条件单触发执行（点击条目即可勾选打卡）：</p>
+
+        <div id="sopList">
+          <div class="check-item" onclick="toggleCheck(0)">
+            <div class="check-box">✓</div>
+            <div>
+              <strong>【第 1 步 · 3分钟测天气】检视全市场情绪五季温度计</strong>
+              <p class="muted">核查两市成交额缩放、跌停家数是否 &gt;15 家、高位股有无天地板核按钮。若判定为「🩸退潮期」，立即合上电脑，明日禁止开任何新仓！</p>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(1)">
+            <div class="check-box">✓</div>
+            <div>
+              <strong>【第 2 步 · 4分钟抓主线】扫描全市场成交额前 30 名与领涨板块</strong>
+              <p class="muted">百亿大资金正在往哪 1—2 个方向抱团？给叙事定级（S级产业革命 / A级涨价催化 / B级一日游直接剔除）。</p>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(2)">
+            <div class="check-box">✓</div>
+            <div>
+              <strong>【第 3 步 · 4分钟筛猎物】巡检第二阶段 + RPS≥87 + VCP 缩量紧致领头羊</strong>
+              <p class="muted">优先从深研过的优质产业链里，挑出均线多头排列、近期回调幅度收敛至 -5% 以内且缩出地量的前 2 名龙头（拉黑后排补涨杂毛）。</p>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(3)">
+            <div class="check-box">✓</div>
+            <div>
+              <strong>【第 4 步 · 2分钟写剧本】用「以损定仓计算器」写死明日触发条件单</strong>
+              <p class="muted">写明三要素：① 放量突破 XX.XX 元才买（不突破绝不手痒提前买）；② 硬止损设在 XX.XX 元；③ 对应最多买 XX 手。</p>
+            </div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(4)">
+            <div class="check-box">✓</div>
+            <div>
+              <strong>【第 5 步 · 2分钟审纪律】诚实记录今日是否出现“模式外乱做”</strong>
+              <p class="muted">符合规则的正常止损记“好交易（试错成本）”；盘中脑热追计划外的票哪怕侥幸赚了也记“违纪错题”！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🚫 趋势与热点交易「十大必死红牌警告」</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>红牌编号</th><th>散户致命自杀动作</th><th>机构铁血替代纪律</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="badge b-rose">01</span></td><td>右侧追突破被套后，越跌越补仓摊平成本</td><td><strong>亏损仓位一股不补！</strong>只在浮盈验证方向正确时加码</td></tr>
+              <tr><td><span class="badge b-rose">02</span></td><td>短线破位舍不得砍，翻看市盈率安慰自己转长线做股东</td><td><strong>哪套逻辑买，必须按哪套逻辑卖</strong>；破止损线当日清零</td></tr>
+              <tr><td><span class="badge b-rose">03</span></td><td>嫌板块龙头涨高了太贵，去买同板块没涨的后排便宜股</td><td>牢记<strong>强者恒强</strong>，宁等龙头缩量搭小平台，不碰杂毛</td></tr>
+              <tr><td><span class="badge b-rose">04</span></td><td>全网热搜刷屏、发布会召开当天早上满仓高开抢筹</td><td><strong>人声鼎沸一致兑现日只卖不买</strong>，错过第一买点就目送</td></tr>
+              <tr><td><span class="badge b-rose">05</span></td><td>退潮期见昔日妖股连吃两个跌停，冲进去翘跌停博大长腿</td><td><strong>退潮期飞刀十接九死</strong>（连吃 4—5 个跌停极常见）</td></tr>
+              <tr><td><span class="badge b-rose">06</span></td><td>赚 5% 就心慌落袋跑路，亏 25% 却稳坐钓鱼台装死</td><td>用<strong>「+2R 卖1/3提保本损 + 均线跟踪」</strong>锁死高盈亏比</td></tr>
+              <tr><td><span class="badge b-rose">07</span></td><td>不算止损距离直接满仓梭哈一只高波动题材股</td><td>严格执行<strong>「以损定仓」</strong>，单笔看错总账户最多伤 1%</td></tr>
+              <tr><td><span class="badge b-rose">08</span></td><td>在 200日均线下方长期阴跌（第四阶段）里抢大阳线反弹</td><td>右侧账户<strong>100%只做第二阶段多头排列趋势票</strong></td></tr>
+              <tr><td><span class="badge b-rose">09</span></td><td>盘中紧盯分时涨速榜，哪只直线拉升就临时搜代码追入</td><td><strong>不在昨晚盘后计划单里的股票，盘中涨停也不看一眼</strong></td></tr>
+              <tr><td><span class="badge b-rose">10</span></td><td>主升期连赚几笔觉得自己是股神，在高潮末端从主账户转大钱梭哈</td><td>认清顺风期是市场赏饭，<strong>高潮大赚后先出金锁利或缩仓防守</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(idx) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Weather Diagnostic Logic */
+    function pickWeather(el) {
+      el.parentElement.querySelectorAll('.opt-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      evalWeather();
+    }
+
+    function evalWeather() {
+      const getVal = g => parseInt(document.querySelector(`[data-group="${g}"] .opt-chip.selected`).dataset.val, 10);
+      const vVol = getVal('vol');
+      const vLim = getVal('limitdown');
+      const vPre = getVal('premium');
+      const vThm = getVal('theme');
+      const box = document.getElementById('weatherResultBox');
+
+      let season = '', color = '', cap = '', advice = '';
+      if (vLim === -3 || (vVol === -2 && vPre === -2)) {
+        season = '🩸 第五季：核按钮退潮期（高危警报！）';
+        color = 'var(--rose)';
+        cap = '0%（强制空仓休息）';
+        advice = '高位亏钱效应正在惨烈传染！此时任何突破极易演变为假突破诱多，严禁开新仓、严禁翘跌停接飞刀，保住上一轮胜利果实就是大赢。';
+      } else if (vThm === 4 || (vVol === 2 && vPre === 3)) {
+        season = '🎆 第四季：全场一致高潮期（兑现警报）';
+        color = 'var(--amber)';
+        cap = '只减不加（择机兑现 1/2 利润）';
+        advice = '连边缘杂毛股都在涨停、场外散户全面沸腾，潜在买盘即将耗尽。严禁在此刻追高开新仓！手里底仓系好安全带分批止盈，谨防次日大分歧闷杀。';
+      } else if (vVol === -1 && vPre === -2) {
+        season = '❄️ 第一季：冰点绝望期（黎明前蛰伏）';
+        color = 'var(--accent)';
+        cap = '0% — 10%（极轻仓观察）';
+        advice = '市场成交冰封、高度压制，但做空动能已近尾声。先别急着重仓抢跑，重点把基本面优质股整理进右侧观察池，静待放量破局第一枪。';
+      } else if (vVol >= 1 && vLim >= 0 && vPre >= 2 && vThm === 2) {
+        season = '🔥 第三季：主升发酵期（黄金击球窗口！）';
+        color = 'var(--emerald)';
+        cap = '60% — 100%（游骑兵账户重锤期）';
+        advice = '量能充沛、主线清晰、赚钱效应良性循环！紧扣 S/A 级主线的「容量趋势中军」与「VCP 放量突破领头羊」果断出击，浮盈后沿均线抱紧主升浪。';
+      } else {
+        season = '🌱 第二季：试错回暖 / 震荡轮动期';
+        color = 'var(--purple)';
+        cap = '15% — 35%（控制仓位精准试错）';
+        advice = '亏钱效应有所收敛但全市场尚未形成一致合力。只用标准小仓位试错最强新主线的第一龙头，严守硬止损，做对有浮盈再加码，绝不恋战杂毛。';
+      }
+
+      box.innerHTML = `
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">当前客观情绪定调：</div>
+          <div style="font-size:20px;font-weight:900;color:${color};margin:6px 0 12px;">${season}</div>
+          <div class="kpi-box" style="margin-bottom:12px;">
+            <div class="kpi-label">游骑兵账户建议总仓位上限</div>
+            <div class="kpi-val" style="color:${color};font-size:18px;">${cap}</div>
+          </div>
+          <p style="font-size:13.5px;line-height:1.6;"><strong>行动铁律：</strong>${advice}</p>
+        </div>
+        <div style="font-size:11.8px;color:var(--muted);border-top:1px dashed var(--border);padding-top:8px;">
+          注：本仓位仅针对你的「15% 游骑兵趋势小账户」，不影响 85% 基本面价值压舱石主账户。
+        </div>
+      `;
+    }
+
+    /* Position Sizing Calculator Logic */
+    let currentRiskPct = 0.01;
+    function pickRisk(el) {
+      document.querySelectorAll('#riskTierRow .opt-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      currentRiskPct = parseFloat(el.dataset.risk);
+      calcPosition();
+    }
+
+    function calcPosition() {
+      const cap = parseFloat(document.getElementById('inpCapital').value) || 0;
+      const entry = parseFloat(document.getElementById('inpEntry').value) || 0;
+      const stop = parseFloat(document.getElementById('inpStop').value) || 0;
+      const box = document.getElementById('posResultBox');
+
+      if (cap <= 0 || entry <= 0 || stop <= 0 || stop >= entry) {
+        box.innerHTML = `<div style="color:var(--rose);font-weight:700;">⚠️ 请确保「买入触发价」大于「技术硬止损价」，且本金大于 0。</div>`;
+        return;
+      }
+
+      const stopPct = (entry - stop) / entry;
+      const maxLossMoney = cap * currentRiskPct;
+      let rawPosMoney = maxLossMoney / stopPct;
+      let cappedWarning = '';
+      if (rawPosMoney > cap * 0.35) {
+        rawPosMoney = cap * 0.35;
+        cappedWarning = '（已触发单票 35% 分散风控上限封顶）';
+      }
+      const shares = Math.floor(rawPosMoney / (entry * 100)) * 100;
+      const actualMoney = shares * entry;
+      const actualPosPct = (actualMoney / cap) * 100;
+      const actualMaxLoss = shares * (entry - stop);
+
+      const rDiff = entry - stop;
+      const target2R = entry + 2 * rDiff;
+      const target3R = entry + 3 * rDiff;
+
+      const tooWide = stopPct > 0.0801;
+      const statusBadge = tooWide
+        ? `<div style="background:var(--rose-soft);border:1px solid var(--rose);color:var(--rose);padding:8px 12px;border-radius:8px;font-size:12.8px;font-weight:700;">🚨 警报：个股止损距离高达 -${(stopPct*100).toFixed(2)}%（超过 -8% 铁律红线）！说明股价已偏离紧致买点过远，追高盈亏比极差，强烈建议放弃开枪，等缩量回调搭新平台！</div>`
+        : `<div style="background:var(--emerald-soft);border:1px solid var(--emerald);color:var(--emerald);padding:8px 12px;border-radius:8px;font-size:12.8px;font-weight:700;">✅ 买点紧致度合格（止损宽度 -${(stopPct*100).toFixed(2)}% ≤ 8%），盈亏比结构健康，可按计划挂突破条件单。</div>`;
+
+      box.innerHTML = `
+        ${statusBadge}
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">最大允许买入仓位 ${cappedWarning}</div>
+            <div class="kpi-val" style="color:var(--accent);">${actualPosPct.toFixed(1)}% <span style="font-size:13px;font-weight:600;">(${shares.toLocaleString()} 股)</span></div>
+            <div class="muted">约合 ¥${actualMoney.toLocaleString('zh-CN', {maximumFractionDigits:0})} 元</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">若看错触及止损最大实亏额 (1R)</div>
+            <div class="kpi-val" style="color:var(--rose);">-¥${actualMaxLoss.toLocaleString('zh-CN', {maximumFractionDigits:0})}</div>
+            <div class="muted">仅伤总账户 ${(actualMaxLoss/cap*100).toFixed(2)}%，心态零压力</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">💰 +2R 卖 1/3 锁利 & 提保本损价</div>
+            <div class="kpi-val" style="color:var(--amber);">¥${target2R.toFixed(2)}</div>
+            <div class="muted">涨幅 +${(2*stopPct*100).toFixed(1)}% 时立于不败之地</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">🚀 +3R 标准盈亏比目标参考价</div>
+            <div class="kpi-val" style="color:var(--emerald);">¥${target3R.toFixed(2)}</div>
+            <div class="muted">涨幅 +${(3*stopPct*100).toFixed(1)}%，余仓沿10/20日线格局</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* Checklist Persistence */
+    const STORAGE_KEY = 'momentum_sop_checks_v1';
+    function loadChecklist() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        document.querySelectorAll('#sopList .check-item').forEach((el, i) => {
+          el.classList.toggle('done', !!saved[i]);
+        });
+      } catch (e) {}
+    }
+    function toggleCheck(idx) {
+      const items = document.querySelectorAll('#sopList .check-item');
+      items[idx].classList.toggle('done');
+      const state = Array.from(items).map(el => el.classList.contains('done'));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function resetChecklist() {
+      document.querySelectorAll('#sopList .check-item').forEach(el => el.classList.remove('done'));
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    evalWeather();
+    calcPosition();
+    loadChecklist();
+  </script>
+</body>
+</html>
