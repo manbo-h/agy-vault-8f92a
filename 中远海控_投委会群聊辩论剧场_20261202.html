@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>💬 中远海控（601919.SH / 01919.HK）投委会群聊辩论剧场</title>
+<style>
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2f7;
+    --bg-bubble-host: #eff6ff;
+    --bg-bubble-bull: #ecfdf5;
+    --bg-bubble-bear: #fff1f2;
+    --bg-bubble-judge: #faf5ff;
+    --border-subtle: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.20);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-host: #0284c7;
+    --accent-bull: #059669;
+    --accent-bear: #e11d48;
+    --accent-judge: #7c3aed;
+    --accent-gold: #d97706;
+    --quote-bg: rgba(15, 23, 42, 0.055);
+    --pill-bg: #e2e8f0;
+    --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --highlight-ring: #f59e0b;
+  }
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #1e293b;
+    --bg-card-hover: #273549;
+    --bg-bubble-host: #172554;
+    --bg-bubble-bull: #052e2b;
+    --bg-bubble-bear: #33131c;
+    --bg-bubble-judge: #251a3f;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.30);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-host: #38bdf8;
+    --accent-bull: #34d399;
+    --accent-bear: #fb7185;
+    --accent-judge: #c084fc;
+    --accent-gold: #fbbf24;
+    --quote-bg: rgba(15, 23, 42, 0.55);
+    --pill-bg: rgba(30, 41, 59, 0.85);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --highlight-ring: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-app); color: var(--text-primary);
+    line-height: 1.66; -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px); padding: 11px 18px; box-shadow: var(--shadow-lg);
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .group-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .group-title { font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(2, 132, 199, 0.14); color: var(--accent-host); border: 1px solid rgba(2, 132, 199, 0.30);
+  }
+  .group-sub { font-size: 12px; color: var(--text-secondary); }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  /* 双模式切换胶囊（核心亮点） */
+  .mode-switch {
+    display: inline-flex; padding: 3px; border-radius: 11px;
+    background: var(--bg-card); border: 1.5px solid var(--accent-host); gap: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-secondary);
+    padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mode-btn.active-plain { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.30); }
+  .mode-btn.active-pro { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.30); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+  .btn.active { background: var(--accent-host); color: #fff; border-color: var(--accent-host); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: transparent; }
+  .btn-gold:hover { filter: brightness(1.08); }
+
+  .roster-strip {
+    max-width: 1480px; margin: 8px auto 0;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding-top: 8px; border-top: 1px dashed var(--border-subtle);
+  }
+  .member-chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 10px;
+    border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+    color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+  }
+  .member-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .member-chip.selected { border-color: var(--accent-gold); color: var(--text-primary); box-shadow: 0 0 0 1px var(--accent-gold); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-host { background: var(--accent-host); } .dot-bull { background: var(--accent-bull); }
+  .dot-bear { background: var(--accent-bear); } .dot-judge { background: var(--accent-judge); }
+
+  /* 三栏自适应布局：左导航 + 中间群聊 + 右侧术语白话栏 */
+  .layout {
+    max-width: 1480px; margin: 16px auto 40px; padding: 0 16px;
+    display: grid; grid-template-columns: 255px minmax(0, 1fr) 290px; gap: 16px; align-items: start;
+  }
+  .layout.hide-glossary { grid-template-columns: 255px minmax(0, 1fr); }
+  .layout.hide-glossary .glossary-sidebar { display: none; }
+  @media (max-width: 1200px) {
+    .layout { grid-template-columns: 245px minmax(0, 1fr); }
+    .glossary-sidebar {
+      position: fixed !important; right: 16px; bottom: 16px; top: auto !important; z-index: 200;
+      width: min(360px, calc(100vw - 32px)); max-height: 70vh; box-shadow: 0 16px 48px rgba(0,0,0,0.32);
+      display: none;
+    }
+    .glossary-sidebar.drawer-open { display: flex !important; }
+  }
+  @media (max-width: 900px) {
+    .layout, .layout.hide-glossary { grid-template-columns: 1fr; }
+    .sidebar { position: static !important; }
+  }
+
+  .sidebar, .glossary-sidebar {
+    position: sticky; top: 118px; background: var(--bg-panel); border: 1px solid var(--border-subtle);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    max-height: calc(100vh - 134px); overflow-y: auto;
+  }
+  .side-title {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.03em; color: var(--text-muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .topic-list { display: flex; flex-direction: column; gap: 5px; }
+  .topic-btn {
+    text-align: left; width: 100%; border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+    padding: 7px 9px; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .topic-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topic-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+  .topic-btn.active { background: rgba(2, 132, 199, 0.12); color: var(--accent-host); border-color: rgba(2, 132, 199, 0.35); }
+  .topic-count { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--pill-bg); color: var(--text-secondary); font-weight: 700; }
+  .topic-status { font-size: 10.5px; white-space: nowrap; }
+  .convergence-box { background: var(--bg-card); border-radius: 11px; padding: 10px; border: 1px solid var(--border-subtle); font-size: 12px; }
+  .conv-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--border-subtle); gap: 6px; }
+  .conv-row:last-child { border-bottom: none; }
+  .conv-label { color: var(--text-secondary); font-size: 11.5px; }
+  .conv-val { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; font-size: 11.5px; }
+
+  /* 术语注解侧边栏样式 */
+  .glossary-search {
+    width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+    background: var(--bg-card); color: var(--text-primary); font-size: 12.5px; outline: none;
+  }
+  .glossary-search:focus { border-color: var(--accent-host); }
+  .glossary-list { display: flex; flex-direction: column; gap: 8px; }
+  .g-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+    padding: 9px 10px; font-size: 12px; transition: all 0.22s ease; cursor: pointer;
+  }
+  .g-card:hover { border-color: var(--accent-host); }
+  .g-card.flash-term { border-color: var(--accent-gold); box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.10); }
+  .g-term { font-weight: 800; font-size: 12.5px; color: var(--accent-host); margin-bottom: 3px; }
+  .g-plain { color: var(--text-primary); line-height: 1.55; }
+  .g-usage { margin-top: 4px; font-size: 11px; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 4px; }
+
+  /* 正文内联可点击术语胶囊 */
+  .term-link {
+    border-bottom: 1.5px dashed var(--accent-host); cursor: help; font-weight: 700;
+    color: inherit; padding: 0 1px; border-radius: 3px; transition: background 0.15s;
+  }
+  .term-link:hover { background: rgba(2, 132, 199, 0.14); }
+
+  .chat-stage { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px 18px 28px; min-height: 75vh; }
+  .stage-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 10px 13px; border-radius: 11px; margin-bottom: 16px;
+    background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 12.5px; color: var(--text-secondary);
+  }
+  .mode-pill-banner {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px;
+  }
+  .mode-pill-banner.plain { background: rgba(16, 185, 129, 0.15); color: #059669; }
+  .mode-pill-banner.pro { background: rgba(99, 102, 241, 0.15); color: #4f46e5; }
+  [data-theme="dark"] .mode-pill-banner.plain { color: #34d399; }
+  [data-theme="dark"] .mode-pill-banner.pro { color: #a5b4fc; }
+
+  .round-divider { display: flex; align-items: center; gap: 10px; margin: 22px 0 14px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+  .round-divider::before, .round-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+  .round-pill { padding: 3px 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-primary); }
+  .msg-row { display: flex; gap: 11px; margin-bottom: 14px; align-items: flex-start; scroll-margin-top: 140px; }
+  .msg-row.side-right { flex-direction: row-reverse; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; user-select: none; border: 1px solid var(--border-strong);
+  }
+  .av-host { background: rgba(56, 189, 248, 0.16); } .av-bull { background: rgba(52, 211, 153, 0.16); }
+  .av-bear { background: rgba(251, 113, 133, 0.16); } .av-judge { background: rgba(192, 132, 252, 0.16); }
+  .msg-body-wrap { max-width: 84%; min-width: 240px; display: flex; flex-direction: column; gap: 4px; }
+  @media (max-width: 680px) { .msg-body-wrap { max-width: 89%; } }
+  .msg-row.side-right .msg-body-wrap { align-items: flex-end; }
+  .msg-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-secondary); padding: 0 2px; }
+  .msg-row.side-right .msg-meta { flex-direction: row-reverse; }
+  .sender-name { font-weight: 800; color: var(--text-primary); }
+  .model-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted); }
+  .msg-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--text-muted); }
+  .act-tag { font-size: 10.5px; font-weight: 800; padding: 1.5px 7px; border-radius: 6px; }
+  .act-attack { background: rgba(244, 63, 94, 0.14); color: #be123c; border: 1px solid rgba(244, 63, 94, 0.30); }
+  .act-defend { background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(16, 185, 129, 0.30); }
+  .act-concede { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.30); }
+  .act-withdraw { background: rgba(2, 132, 199, 0.14); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.30); }
+  .act-verdict { background: rgba(124, 58, 237, 0.14); color: #6d28d9; border: 1px solid rgba(124, 58, 237, 0.32); }
+  .act-system { background: rgba(100, 116, 139, 0.14); color: var(--text-secondary); }
+  [data-theme="dark"] .act-attack { color: #fb7185; } [data-theme="dark"] .act-defend { color: #34d399; }
+  [data-theme="dark"] .act-concede { color: #fbbf24; } [data-theme="dark"] .act-withdraw { color: #38bdf8; }
+  [data-theme="dark"] .act-verdict { color: #d8b4fe; }
+  .bubble { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-subtle); font-size: 14px; width: 100%; transition: box-shadow 0.25s, border-color 0.25s; }
+  .bubble-host { background: var(--bg-bubble-host); border-color: rgba(2, 132, 199, 0.24); }
+  .bubble-bull { background: var(--bg-bubble-bull); border-color: rgba(5, 150, 105, 0.26); border-top-left-radius: 4px; }
+  .bubble-bear { background: var(--bg-bubble-bear); border-color: rgba(225, 29, 72, 0.24); border-top-right-radius: 4px; }
+  .bubble-judge { background: var(--bg-bubble-judge); border-color: rgba(124, 58, 237, 0.28); }
+  .bubble.flash-highlight { box-shadow: 0 0 0 3px var(--highlight-ring), 0 0 24px rgba(251, 191, 36, 0.35); border-color: var(--highlight-ring); }
+  .quote-box { background: var(--quote-bg); border-left: 3px solid var(--accent-gold); border-radius: 7px; padding: 6px 9px; margin-bottom: 8px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+  .quote-box:hover { filter: brightness(0.96); }
+  .quote-head { font-weight: 700; color: var(--text-primary); font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .quote-jump { font-size: 10.5px; color: var(--accent-host); font-weight: 600; }
+  .num { display: inline-block; padding: 0 5px; border-radius: 5px; background: rgba(217, 119, 6, 0.12); color: #b45309; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; }
+  [data-theme="dark"] .num { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+  .cite-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cite-chip { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--quote-bg); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-weight: 600; }
+  .impact-chip { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 800; background: rgba(244, 63, 94, 0.14); color: #be123c; }
+  .impact-chip.pos { background: rgba(16, 185, 129, 0.14); color: #047857; }
+  [data-theme="dark"] .impact-chip { color: #fb7185; } [data-theme="dark"] .impact-chip.pos { color: #34d399; }
+  .topic-tag-mini { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: rgba(2, 132, 199, 0.10); color: var(--accent-host); cursor: pointer; font-weight: 700; }
+  .mini-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; background: var(--quote-bg); border-radius: 8px; overflow: hidden; }
+  .mini-table th, .mini-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+  .mini-table th { color: var(--text-muted); font-weight: 700; font-size: 11px; }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .unblind-box { margin-top: 10px; border-radius: 12px; padding: 14px; border: 1.5px dashed var(--accent-gold); background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(56, 189, 248, 0.08)); }
+  .unblind-sealed { text-align: center; padding: 14px 10px; }
+  .unblind-content { display: none; } .unblind-content.open { display: block; animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 9px 10px; }
+  .stat-k { font-size: 11px; color: var(--text-muted); } .stat-v { font-size: 15.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .matrix-view { display: none; flex-direction: column; gap: 16px; } .matrix-view.active { display: flex; }
+  .chat-view.hidden { display: none; }
+  .clash-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; }
+  .clash-header { padding: 12px 16px; background: var(--quote-bg); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .clash-title { font-weight: 800; font-size: 14.5px; }
+  .clash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; }
+  @media (max-width: 820px) { .clash-grid { grid-template-columns: 1fr; } }
+  .clash-col { background: var(--bg-panel); border-radius: 10px; padding: 11px; border: 1px solid var(--border-subtle); font-size: 13px; }
+  .clash-col-head { font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+  .clash-verdict { margin: 0 14px 14px; padding: 10px 13px; border-radius: 10px; background: var(--bg-bubble-judge); border: 1px solid rgba(124, 58, 237, 0.30); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="group-title-wrap">
+      <div class="group-title">
+        <span>⚖️ 中远海控（601919.SH / 01919.HK）投委会红蓝辩论群 (5)</span>
+        <span class="group-badge">2.2版 跨模型物理双盲 × Carbon 法医对账 v5.2 唯一终版</span>
+      </div>
+      <div class="group-sub">Gemini 4 Neon（多头）对比 Claude Opus 5.5（双重隔离空头）× Gemini 4 Carbon（终审裁判 &amp; 法医官）｜空头猛刺财务公司 781 亿低息存款、755 亿造船承诺与 2027 世纪交付潮 × 多头亮出 26Q1 欧系亏损季单季狂赚 59 亿成本护城河与港口联营压舱石 × Carbon 法医逐页穿透巨潮原件破解租赁负债口径、长滩亏本合同与参股码头双算四大重案，唯一锁死 A 股公允 15.64 元 / H 股 14.50 港元（现价 18.00 元 / 17.61 港元均高于公允，坚决空仓等回调）！</div>
+    </div>
+    <div class="top-actions">
+      <a href="./index.html" class="btn">← 书架</a>
+      <div class="mode-switch" title="一键切换大白话小白版与专业硬核版">
+        <button class="mode-btn" id="btnModePlain" onclick="switchMode('plain')">🐣 小白大白话</button>
+        <button class="mode-btn" id="btnModePro" onclick="switchMode('pro')">🎓 专业硬核版</button>
+      </div>
+      <button class="btn active" id="btnChatView" onclick="switchView('chat')">💬 群聊实景</button>
+      <button class="btn" id="btnMatrixView" onclick="switchView('matrix')">⚔️ 议题对质表</button>
+      <button class="btn btn-gold" onclick="jumpAndUnblind()">🔓 揭盲看现价</button>
+      <button class="btn" id="btnGlossary" onclick="toggleGlossary()">📖 术语词典</button>
+      <button class="btn" id="btnTheme" onclick="toggleTheme()">🌙 深色</button>
+    </div>
+  </div>
+  <div class="roster-strip" id="rosterStrip"></div>
+</header>
+
+<div class="layout" id="mainLayout">
+  <aside class="sidebar">
+    <div>
+      <div class="side-title">
+        <span>📌 按议题追踪（一一对应）</span>
+        <span style="font-weight:600;color:var(--accent-host);cursor:pointer;" onclick="filterTopic('all')">重置</span>
+      </div>
+      <div class="topic-list" id="topicList"></div>
+    </div>
+    <div class="convergence-box">
+      <div class="side-title" style="margin-bottom:8px;"><span>📊 盲定数字收敛轨迹</span></div>
+      <div id="convList"></div>
+    </div>
+  </aside>
+
+  <main class="chat-stage">
+    <div class="stage-banner">
+      <span id="stageTip"></span>
+      <span id="msgCounter" style="font-weight:700;color:var(--accent-host);"></span>
+    </div>
+    <div class="chat-view" id="chatView"></div>
+    <div class="matrix-view" id="matrixView"></div>
+  </main>
+
+  <aside class="glossary-sidebar" id="glossarySidebar">
+    <div class="side-title">
+      <span>📖 术语大白话小词典</span>
+      <span style="font-size:11px;cursor:pointer;color:var(--accent-host);" onclick="toggleGlossary()">收起 ✕</span>
+    </div>
+    <input class="glossary-search" id="glossarySearch" type="text" placeholder="🔍 搜缩写或中文（如 DCF、保理、OE）…" oninput="renderGlossary()">
+    <div class="glossary-list" id="glossaryList"></div>
+  </aside>
+</div>
+
+<script>
+const DATA = {"company": "中远海控", "code": "601919.SH / 01919.HK", "date": "2026-12-02", "default_mode": "plain", "badge": "2.2版 跨模型物理双盲 × Carbon 法医对账 v5.2 唯一终版", "subtitle": "Gemini 4 Neon（多头）对比 Claude Opus 5.5（双重隔离空头）× Gemini 4 Carbon（终审裁判 & 法医官）｜空头猛刺财务公司 781 亿低息存款、755 亿造船承诺与 2027 世纪交付潮 × 多头亮出 26Q1 欧系亏损季单季狂赚 59 亿成本护城河与港口联营压舱石 × Carbon 法医逐页穿透巨潮原件破解租赁负债口径、长滩亏本合同与参股码头双算四大重案，唯一锁死 A 股公允 15.64 元 / H 股 14.50 港元（现价 18.00 元 / 17.61 港元均高于公允，坚决空仓等回调）！", "roles": {"host": {"name": "投委会主席", "model": "宿主中枢", "avatar": "🎙️", "cls": "host", "side": "left"}, "bull": {"name": "多头猎手（林奇）", "model": "Gemini 4 Neon", "avatar": "🐂", "cls": "bull", "side": "left"}, "bear": {"name": "做空审计官", "model": "Claude Opus 5.5", "avatar": "🐻", "cls": "bear", "side": "right"}, "judge": {"name": "安全边际裁判（马克斯）", "model": "Gemini 4 Carbon", "avatar": "⚖️", "cls": "judge", "side": "left"}, "forensic": {"name": "法医对账官（Carbon）", "model": "Gemini 4 Carbon", "avatar": "🔬", "cls": "judge", "side": "left"}}, "convergence": [{"label": "空头 第一轮 · 猛刺财司 781 亿存款折价、提前扣光 336 亿扩产船款与 Q3 脉冲（盲定 10.06 元）", "label_plain": "空头开场连捅三刀：一半以上现金存在大股东财务公司打七折、提前把未来造船扩张款全扣进现状变成净欠债、拒绝外推三季度暴利，全盘一刀切 8 倍只给 10.06 元！", "value": "现状净负债 +65.7 亿｜常态自由盈余 200.2 亿 × 8.0 倍 → 首轮 10.06 元", "value_plain": "算成净欠债 66 亿｜稳态赚 200 亿给 8 倍 → 首轮压到 10.06 元", "color": "bear"}, {"label": "多头 第一轮 · 亮出 26Q1 淡季赚 59 亿护城河 + 52 亿港口联营底座 + 50% 顶格分红（盲定 17.95 元）", "label_plain": "多头亮出三张王牌：一季度欧美巨头亏钱时它照样赚 59 亿、手握 52 亿稳健港口与上港联营压舱石、真金白银分红加注销回购，反杀提前白扣 336 亿造船款，首轮估 17.95 元！", "value": "现状净现金 -327.4 亿｜常态自由盈余 232.2 亿 × 10.4 倍 → 首轮 17.95 元", "value_plain": "真净现金 327 亿｜稳态赚 232 亿分部估值 → 首轮估 17.95 元", "color": "bull"}, {"label": "空头 第二轮 · 查附注让步财司 25% 折价与 11 倍联营，补刀达产运力自相矛盾（上修至 14.20 元）", "label_plain": "空头翻附注痛快认账财务公司年息 1.81% 按 25% 折价、不再提前扣扩产船款、给联营 11 倍，但精准抓住多头“新船按 113 万箱算利润却只按 63 万箱扣船款”的漏洞，上调至 14.20 元！", "value": "现状净现金 -309.6 亿｜常态自由盈余 205.1 亿（分歧缩至 13.2%）→ 二轮 14.20 元", "value_plain": "净现金差距缩到 18 亿｜稳态利润拉近到 205 亿 → 上修至 14.20 元", "color": "bear"}, {"label": "多头 第二轮 · 认领达产仅计 63 万箱，净现金与常态盈余双双收口（下修至 17.42 元）", "label_plain": "多头痛快认领达产只算 63 万箱并扣足 336.5 亿船款，双方现状净现金只差 9 亿、稳态利润差距收窄到 10.8% 进入免加时收口线，主动下调到 17.42 元！", "value": "现状净现金 -318.7 亿｜常态自由盈余 227.3 亿 vs 空头 205.1 亿（分歧 10.8% ≤ 15%）", "value_plain": "净现金只差 9 亿、稳态利润差不到一成一，免加时直接交裁判落锤！", "color": "bull"}, {"label": "裁判 第三轮 · 含租负债口径落锤净现金 310 亿、常态盈余 212 亿，盲定公允 15.50 元", "label_plain": "裁判汇总多空证据落锤：财务公司 25% 折价、扩产船款移入达产口径、港口联营给 12 倍、集运主业给 9 倍，物理双盲锁死公允 15.50 元（二档上沿 13.02 元咬合近两年铁底）！", "value": "现状净现金 -310.0 亿｜常态盈余 212.0 亿 × 9.70 倍 → 盲定 15.50 元", "value_plain": "真净现金 310 亿｜稳态赚 212 亿｜盲定身价 15.50 元（建仓上限 13.02 元）", "color": "judge"}, {"label": "法医终审 v5.2 · 穿透巨潮破解租赁口径、长滩拨备、境外递延税与参股双算，唯一合龙 15.64 元", "label_plain": "法医逐页翻巨潮年报彻底排雷：统一含租无杠杆口径，硬扣长滩亏本 42.8 亿与境外递延税 70.2 亿，揪出港口参股码头双算 11.2 亿，最终唯一铁定 A 股 15.64 元 / 港股 14.50 港元！", "value": "现状净现金 -268.38 亿（达产 +81.62 亿）｜常态 186.00 亿 × 11.40 倍 → 公允 15.64 元", "value_plain": "终极真净现金 268 亿｜稳态赚 186 亿｜A 股身价 15.64 元（18 元太贵等回调！）", "color": "judge"}], "topics": [{"id": "all", "icon": "💬", "name": "全部发言", "badge": "16条"}, {"id": "cash_trap", "icon": "💰", "name": "1525亿现金与隐性负债", "badge": "财司折价/长滩/递延税"}, {"id": "ship_capex", "icon": "🚢", "name": "千亿造船与租赁口径", "badge": "755亿船单/IFRS 16"}, {"id": "cycle_moat", "icon": "🌊", "name": "周期中枢与港口压舱石", "badge": "26Q1硬验/去重48.8亿"}, {"id": "verdict", "icon": "⚖️", "name": "v5.2法医定案与挂单", "badge": "18元观望/13.02建仓"}], "glossary": [{"key": "财务公司存款折价", "match": ["财务公司", "780.95亿", "25%折价", "195.24亿", "1.81%"], "term": "存放大股东集团财务公司存款的治理折价", "plain": "中远海控账上 1,525 亿现金里，有 781 亿（超过一半）存在大股东旗下的集团财务公司里。虽然半年报证实年化利息 1.81% 接近大额协定存款市场价、集团也签了十个工作日全额兜底承诺，但这笔钱终归放在“大股东口袋”里，买方按铁律强制打 25% 治理折价（直接扣掉 195.24 亿），防止账面现金虚胖。", "usage": "空头一开始要打 30% 折价，多头拿出 1.81% 实得利息和兜底函后双方在 25% 刚性下限达成共识。"}, {"key": "新租赁准则闭合口径", "match": ["新租赁准则", "IFRS 16", "427.40亿", "租赁负债", "使用权资产摊销"], "term": "新租赁会计准则（IFRS 16）下的企业价值与盈利闭合口径", "plain": "航运公司既自己买船也长期租船。新会计准则把未来要付的租船合同折现成 427 亿“租赁负债”记在账上，同时每年把租金拆成“使用权资产摊销（117 亿进营业成本）”和“租赁利息”。估价时千万不能两头重复扣：一旦在企业价值里把 427 亿租赁负债全当欠债扣了，算主业盈利时就必须用不扣利息的“无杠杆税后利润”，绝不能既扣债本金又额外扣租赁利息！", "usage": "Flow B 剔除了 427 亿租赁债，Swarm 纳入了 427 亿租赁债，法医最终确立“分母全扣债 + 分子无息税后”唯一全球可比闭合口径。"}, {"key": "长滩码头亏本合同", "match": ["长滩码头", "60.25亿", "42.82亿", "亏本合同", "预计负债"], "term": "东方海外出售美国长滩码头遗留的 20 年亏本合同拨备", "plain": "2019 年控股子公司东方海外被迫出售美国长滩集装箱码头时，为了顺利成交签了一份长达 20 年的“保底装卸量协议”——不管以后货多货少都得按约定高价交码头费。公司精算发现未来十几年肯定赔钱，已在资产负债表上计提了 60.25 亿预计负债（按 71.07% 持股归母 42.82 亿），这笔钱以后掏出去直接冲减负债不进利润表，所以必须在净现金里一分不少扣掉。", "usage": "Swarm 终审漏了显式单扣，Carbon 法医翻出三季报与半年报附注直接硬扣 -42.82 亿归母现金！"}, {"key": "境外未汇回利润递延税", "match": ["境外未汇回", "200.46亿", "70.16亿", "递延所得税负债", "35%现值"], "term": "境外子公司未汇回境内利润对应的 200.46 亿递延税负债", "plain": "中远海控很多船运利润赚在海外香港和离岸子公司手里。如果这笔钱汇回内地母公司，按税法要补交约 25% 的跨境企业所得税差额，账面上为此挂了 200.46 亿递延税负债。不过公司海外还有 148 亿美元新船要付款、还有两成港股要派发港币股息，大约六成钱根本不用汇回内地（永远不交这笔税），剩下四成分 7—8 年陆续汇回，折算成今天真实负担约 35%（70.16 亿）。", "usage": "既不装作看不见（Swarm 漏扣），也不按 100% 明天全额汇回吓唬自己，法医精准折现扣除 -70.16 亿。"}, {"key": "非集运压舱石去重", "match": ["压舱石", "48.80亿", "60亿", "参股码头双算", "中远海运港口"], "term": "控股港口与黄金联营股权的三表防重复计算去重", "plain": "中远海控除了开船运箱子，还控股了全球 40 个码头的中远海运港口，并参股了上港集团、青岛港、中粮福临门等优质资产。坑在于：青岛港、盐田等参股码头的利润，其实已经算进中远海运港口的利润表里了！如果直接把“港口子公司利润”加上“全集团联营收益”，就会把青岛港重复算两遍（虚增 11.2 亿）。法医三表联立扣干净后，真实零周期压舱石是每年稳赚 48.80 亿。", "usage": "彻底修正 Flow B 60 亿的重复加总偏差，按 13.07 倍估值合 637.8 亿，给强周期集运垫起厚实底盘。"}, {"key": "绿色双燃料重置折旧缺口", "match": ["双燃料", "重置折旧缺口", "15.25亿", "120亿", "绿色甲醇"], "term": "老旧燃油船折旧低于绿色双燃料新船造价形成的维持性支出缺口", "plain": "中远海控手里的老船是过去便宜时候买的，账上每年按历史买价计提的自有资产折旧摊销约 102.7 亿；但现在环保法规收紧，老船退役后必须换造贵三成左右的甲醇或液化天然气双燃料新船，哪怕一艘船都不扩产、只维持现有船队规模，每年真实的换船花销也要约 120 亿。多出来的这 17.3 亿差额（归母 15.25 亿）必须从利润里永久扣掉，才是股东真能拿回家的自由盈余。", "usage": "把“账面利润”挤干通胀水分，还原成真正可自由支配的跨周期股东自由盈余（186.00 亿）。"}, {"key": "港股五年折价走廊", "match": ["走廊折价", "21.21%", "14.50港元", "12.07港元", "10.01港元"], "term": "A+H 双上市港股通五年真实历史折价走廊映射", "plain": "港股中远海控（01919.HK）因为有港股通 20% 红利税和流动性差异，过去五年（232 周）常态比 A 股便宜 17.5% 到 27.0%（中位数 23.55%）。今天港股实际只比 A 股便宜 16.87%，比平时更贵！宿主按历史中位数占 65%、实时折价占 35% 锁定 21.21% 理性折价走廊，把 A 股身价 15.64 元单侧换算为港股公允 14.50 港元，防止在港股罕见偏贵时错买。", "usage": "今天港股卖 17.61 港元，比公允 14.50 港元贵了 21.5%，已经快摸到 18.13 港元的减仓预警线！"}, {"key": "标准箱", "aliases": ["TEU", "标箱"], "cat": "行业产品", "plain": "国际海运通用的集装箱计量单位，一个标准箱就是长20英尺的铁皮货柜，相当于海运世界的“标准米尺”，用来统一衡量船有多大、港有多忙。"}, {"key": "海洋联盟", "aliases": ["OCEAN Alliance", "DAY10"], "cat": "行业产品", "plain": "中远海控与达飞、长荣等巨头组成的全球最大航运“拼车俱乐部”，成员共享舱位和航线网络，已续约至2032年。"}, {"key": "光租", "aliases": ["光船租赁", "非自有光租"], "cat": "行业产品", "plain": "只租一条“空船壳”回来，船员、燃油、保险和维修全由租船方自己管，类似毛坯房长租，租金远低于全包租船。"}, {"key": "期租", "aliases": ["定期租船", "外租船"], "cat": "行业产品", "plain": "按固定期限向外部船东租用连船带船员的现成货轮，按天付租金，行情好时能快速扩盘，行情差时容易变成沉重固定包袱。"}, {"key": "IFRS 16", "aliases": ["新租赁准则", "IFRS 16新租赁准则", "CAS 21"], "cat": "财务会计", "plain": "国际财务报告新租赁会计准则，要求把长期租船租箱的未来租金一次性入账为负债，并将实际付出的租金挪到筹资现金流里核算。"}, {"key": "使用权资产", "aliases": ["使用权资产摊销", "租赁负债", "租赁负债付款额", "长期租赁负债", "ROU", "使用权资产折旧", "租赁负债本金"], "cat": "财务会计", "plain": "公司长期租入船舶或集装箱后，虽然船不是自己买的，但按新租赁准则也要在账面上记作“租来的资产”，并每年分期摊销计入成本。"}, {"key": "资本开支", "aliases": ["CapEx", "购建长期资产", "购建固定资产"], "cat": "财务会计", "plain": "企业掏出真金白银买大船、造集装箱、建港口码头等长期硬资产的现金支出，是重资产行业最吃现金流的头号吞金项。"}, {"key": "归母净利润", "aliases": ["归母净利", "扣非", "扣非净利"], "cat": "财务会计", "plain": "剔除子公司外部小股东份额后，真正归属上市公司股东的净利润；再剔除卖资产、政府补助等一次性横财后，就叫“扣非净利润”。"}, {"key": "净现金", "aliases": ["广义类现金", "归母实质可支配净现金", "表观净现金"], "cat": "财务会计", "plain": "把手里的现金及理财全加起来，再一把还清所有银行借款和租赁负债后剩下的纯家底；归母口径还需扣掉小股东份额与应付分红。"}, {"key": "集团财务公司", "aliases": ["关联存款", "关联交易", "关联采购"], "cat": "财务会计", "plain": "大型央国企集团内部设立的“自家小银行”，成员上市公司把闲钱存进去或互相采购服务，外人最怕出现违规占款或吃利率暗亏。"}, {"key": "CCFI", "aliases": ["中国出口集装箱综合运价指数", "长协", "CCFI 综合指数", "中国出口集装箱运价指数"], "cat": "估值周期", "plain": "把实时散客价和提前签好的年度长协合同价打包加权算出来的综合运价指数，走势比SCFI平滑滞后，更贴近船公司真实入账营收。"}, {"key": "财务公司存款", "aliases": ["集团财务公司", "中远海运集团财务公司"], "cat": "财务会计", "plain": "大型央企集团内部设立的“内部银行”，旗下上市公司把闲置现金存进去拿利息，集团再调配给内部成员使用，虽有集团兜底但常存在息率偏低争议。"}, {"key": "营运资金", "aliases": ["ΔWC", "负营运资金", "增量营运资金"], "cat": "财务会计", "plain": "做生意日常周转被货款应收和库存占住的钱，减掉欠供应商还没付的应付账款。如果是负数，说明你能先收客户的钱、晚付供应商的账，相当于无息借钱做生意。"}, {"key": "市净率", "aliases": ["PB", "市净率", "BVPS", "每股净资产"], "cat": "估值周期", "plain": "股价除以每股净资产（BVPS），相当于你花多少钱去买公司账上1块钱的净资产（船、码头和现金）。周期股景气顶点PB常虚高，低谷破净往往具安全边际。"}, {"key": "成本曲线", "aliases": ["90分位边际成本", "90分位完全盈亏线", "90分位成本线"], "cat": "估值周期", "plain": "把全行业所有船东按成本从低到高排队，排在第90%位置那批较贵船东的保本运价。一旦市场运价跌破这里，末尾10%的船东就会亏血本被迫停航，往往形成周期底线。"}, {"key": "USTR 301", "aliases": ["301 悬剑", "港口费"], "cat": "贸易政策", "plain": "美国贸易代表办公室援引301条款发起的贸易制裁工具，针对中国造船业及中资航运公司，威胁对停靠美国港口的中国船东征收高额歧视性港口费。"}, {"key": "steady_oe", "term": "常态自由盈余（steady_oe / OE）", "plain": "扣掉每年修机器、换旧设备的必要花销后，这家公司正常年份「真正能装进股东口袋的纯现金利润」。就像开饭店，营业额扣掉房租水电食材和换新灶台的钱，年底能随便提现分红的那笔钱。", "usage": "买方估值最核心的分子，比账面净利润更真实，不怕会计做账粉饰。"}, {"key": "full_oe", "term": "达产自由盈余（full_oe）", "plain": "公司手里正在盖的新工厂、新产线全部建好并正常运转后，未来每年能装进股东口袋的纯现金利润。", "usage": "用来衡量公司未来 2–3 年扩产落地后的成长弹性，但必须同步扣除建厂还要花的钱（防白嫖）。"}, {"key": "ev_delta", "term": "净现金调整额（ev_delta）与真实企业价值（True EV）", "plain": "买下一整家公司的真实净成本 = 股票总市值 + 欠别人的真债 - 账上闲置可随便花的现金。如果账上闲钱比欠债多（净现金），ev_delta 就是负数，相当于你买房子发现屋里保险柜自带一箱现金，实际买价更便宜。", "usage": "估值核心分母；反向保理、少数股东份额、受限保证金全在这儿挤干水分。"}, {"key": "OCF", "term": "经营现金流（OCF）", "plain": "公司靠卖产品真正收进银行卡的现金，减去买原料发工资付出去的现金。利润表可能只是“打了白条”，经营现金流才是真金白银进账。", "usage": "检验利润含金量的照妖镜；若单季骤降要查是客户欠账（真恶化）还是主动给供应商提前结账（假警报）。"}, {"key": "FCF", "term": "自由现金流（FCF）", "plain": "经营赚进来的现金（OCF），再扣掉盖新厂、买新设备花的钱（CapEx）之后还剩的余钱。正数说明自己养活自己还有结余，负数说明还在烧钱或借钱扩张。", "usage": "判断企业是“印钞机”还是“吞金兽”的硬标准。"}, {"key": "CapEx", "term": "资本开支（CapEx）", "plain": "公司盖厂房、买生产线、买矿权这类大件固定资产花的钱。分为「维持性 CapEx」（给老产线修修补补保饭碗）和「扩张性 CapEx」（盖新厂抢增量）。", "usage": "算常态盈余必须扣维持性开支；算未来达产利润必须把剩余扩张开支从现金里扣干净。"}, {"key": "DCF", "term": "未来现金流折现估值（DCF）", "plain": "把公司未来十几年每年能赚到的真现金，按你要求的年化回报率（比如 9%）折算成今天的钱加总，算出这家公司“理论上今天值多少钱”。", "usage": "价值投资的锚定器；两阶段 DCF 会把前 3–4 年扩产爬坡期和后面的平稳永续期分开精算。"}, {"key": "RONIC", "term": "新投入资本回报率（RONIC）与再投资扣减（1 - g/RONIC）", "plain": "公司想让利润以后每年继续长 3%（g），就得每年从利润里留一部分钱继续买设备建新线，不能 100% 全分红！如果新砸 100 块每年能多赚 30 块（RONIC=30%），想每年多赚 3%，就得扣掉 3%÷30%=10% 的利润拿去再投资。", "usage": "防止估值拍高：如果忘了扣 (1 - g/RONIC)，就等于幻想公司“一分钱不投、利润凭空永续增长”。"}, {"key": "Ke", "term": "股东要求年化回报率（Ke）", "plain": "买这家公司股票，你心里要求的最低年化复合收益门槛（通常在无风险国债利率 1.6%–1.9% 上加 7% 左右风险补偿，定在 9% 左右）。", "usage": "门槛定得越高，算出来的公允股价就越保守、安全垫越厚。"}, {"key": "NPV", "term": "净现值（NPV）", "plain": "一个扩产项目未来所有赚回来的钱折算到今天，减去你要掏出去的建厂成本。NPV 大于 0 说明扩产是在给股东创造超额财富，不能当零价值忽略。", "usage": "检验高回报扩产项目（如 764 GWh 新产线）究竟值不值钱。"}, {"key": "反向保理", "term": "反向保理 / 融单（供应链金融类债）", "plain": "公司欠供应商货款先不直接付，开一张“无条件必须兑付的欠条”，供应商拿去银行提前变现拿走现金。到期时公司必须铁打不动还钱给银行，本质上就是披着应付账款外衣的“变相短期银行贷款”。", "usage": "做空法医必查科目！必须从账上净现金里扣掉，才不会把借来的钱误当成自家闲钱。"}, {"key": "少数股东权益", "term": "少数股东权益 / 归母口径", "plain": "上市公司旗下有些合资子公司不是 100% 独资（比如自己占 92%，合作伙伴占 8%）。报表合并时把 100% 的利润和现金都加进来了，但真正属于咱们买股票的小股东的只是「归母（归属母公司）」那 92%。", "usage": "分子算利润用了归母口径，分母算净现金也只能扣合作伙伴占现金的那 8%，不能胡乱全扣。"}, {"key": "质保预计负债", "term": "售后质保预计负债", "plain": "卖出去的电池承诺保修 8 年，公司提前每年从营业成本里计提一笔“保修准备金”存在账上。因为利润里已经每年扣过这笔钱了，只要公司正常持续卖货，这笔池子就不会一次性掏空。", "usage": "严守“绝不双扣”铁律：利润里已经每年扣过，就不能再当银行欠债在市值里重扣一遍。"}, {"key": "PE_PB", "term": "市盈率（PE）与市净率（PB）", "plain": "市盈率 PE = 买下公司要花几年净利润回本（如 11.6 倍就是约 11 年半回本）；市净率 PB = 股价是每股净资产（账面家底）的几倍。", "usage": "快速对比历史极值位置（比如对比 2024 年熊市大底），防止在周期底部过度恐慌。"}, {"key": "TTM", "term": "过去 12 个月滚动口径（TTM）", "plain": "Trailing Twelve Months 的缩写，就是把最近连续 4 个季度的数据加起来凑满整整一年，比如「TTM 股息率」就是过去一整年实打实发到你手里的现金分红除以今天股价。", "usage": "比看去年旧年报更及时，严禁把没落地的口头回购混进即期股息率。"}, {"key": "物理双盲", "term": "物理双盲定价（0 现价隔离）", "plain": "辩论和裁判定价期间，把今天股票实时价格彻底封在信封里，不让多头、空头、裁判偷看！逼着大家纯按公司一年赚多少钱、账上有多少净现金算出真实底价，最后由主持人拆信封对照今天现价。", "usage": "彻底杜绝人脑看到现价后“故意把买点压到现价下面一点装稳健”的心理锚定偏见。"}], "messages": [{"id": "M1", "role": "host", "topic": "all", "round": "开场 · 物理双盲脱敏封箱（100% 隔离现价与 Flow B 初审值）", "round_plain": "开场 · 今天股价和前一套估值全锁进黑箱！跨家族三巨头蒙眼开辩！", "time": "22:59", "act": {"text": "🔒 物理双盲铁闸 · Neon × Opus 5.5 × Carbon 零现价开辩", "cls": "act-host"}, "text": "欢迎进入 <b>中远海控（601919.SH / 01919.HK）</b> 跨模型物理双盲投委会辩论！本场锁定 <b>2026 年三季报（2026-09-30）</b>法定三表，法定总股本 <b>152.6834 亿股</b>（归母净资产 2,423.96 亿元、每股净资产 <b>15.88 元</b>）、10 年国债利率 1.6%—1.9%，宿主实测近 6 年真实最低市净率为 <b>0.63 倍</b>（2024 年）、近 2 年最低市净率为 <b>0.82 倍</b>（2026 年）。A/H 实时股价与 Flow B 初审值已 100% 物理封存，请 <b>@做空审计官</b> 与 <b>@多头猎手（林奇）</b> 独立亮剑！", "plain": "欢迎来到 <b>中远海控</b> 蒙眼投委会辩论现场！今天 A 股和港股卖多少钱、前一套模型算了多少，全被锁进了黑箱，三位不同家族的大模型一概不知，只能拿着 2026 年三季报原表真刀真枪算账！统一基准：总股本 <b>152.68 亿股</b>、每股净资产 <b>15.88 元</b>、过去六年最低市净率 <b>0.63 倍</b>、近两年最低 <b>0.82 倍</b>。请空头先拔剑！", "cites": ["基线：2026Q3 官方三表｜货币资金 1,525.40 亿｜刚性有息债含租 732.32 亿", "宿主实测近 6 年真实最低市净率：全期 0.63 倍（10.00 元）/ 近 2 年 0.82 倍（13.02 元）"]}, {"id": "M2", "role": "bear", "topic": "cash_trap", "round": "第一轮 · 空头真刺一：1,525 亿现金水分极大，穿透后归母净现金仅剩 270 亿", "round_plain": "第一轮 · 空头第一刀直刺现金神话：账面 1,525 亿根本不是你的，挤完水分只剩 270 亿！", "time": "23:04", "act": {"text": "🩸 真刺一 · 财司 781 亿占比 55% / 扣完营运底仓与少数股东只剩 270 亿", "cls": "act-bear"}, "text": "先捅破市场最迷信的“千亿净现金”神话！账面 1,525.40 亿货币资金扣完 728.56 亿含租有息债，毛净现金也才 797.5 亿。再逐刀穿透：① 半年报附注第 91 页实锤，高达 <b>780.95 亿（占 55.2%）存在集团财务公司</b>，协议利率下限才 0.15%，按 30% 治理折价先砍 <b>-234.3 亿</b>；② 21 天滚动营收营运周转底仓扣 <b>-137.8 亿</b>；③ 三季报应付股利 <b>-75.28 亿</b>（母公司 65.44 亿 + 子公司欠少数股东 9.84 亿）；④ 东方海外少数股东持股 28.93% 享有的净现金净扣 <b>-80.2 亿</b>。全扣完归母审慎净现金只剩 <b>269.9 亿元</b>，多头绝别拿 1,525 亿当冗余现金！", "plain": "第一刀先捅破“千亿净现金”泡沫！账上 1,525 亿现金先还掉 729 亿债只剩 797 亿，再层层剥皮：一半多（781 亿）存在大股东财务公司里先打七折扣掉 234 亿、日常开船周转留 21 天底仓扣 138 亿、已经承诺要发的 75 亿股利扣掉、再剥掉东方海外小股东应分走的 80 亿，最后真正归上市股东的净现金只剩 <b>270 亿</b>！", "cites": ["2026H1 附注 p.91/p.42：集团财务公司存款 780.95 亿（占 55.2%）", "2026Q3 母表 p.17：应付股利 75.28 亿（母公司 65.44 亿 + 少数股东 9.84 亿）"]}, {"id": "M3", "role": "bear", "topic": "ship_capex", "round": "第一轮 · 空头真刺二：755 亿造船承诺 + 827 亿租船承诺，现状净现金翻转为净负债", "round_plain": "第一轮 · 空头第二刀砍向天价订单：半年造船账单暴涨 45% 到 755 亿，扣完扩张船款直接变净欠债！", "time": "23:04", "act": {"text": "🩸 真刺二 · 造船承诺半年飙升 45% 至 755 亿 / 扩张船款 336 亿翻转净现金", "cls": "act-bear"}, "text": "第二根致命刺：<b>表外造船承诺黑洞</b>！已签约未支付的造船承诺从 2025 年末 520.54 亿半年暴增 45% 至 2026 年中 <b>755.11 亿元</b>（附注 p.160），另有未起租租船承诺 <b>826.55 亿元</b>！自有在手订单 121.7 万标准箱相当于现有 366 万箱的 33.3%，剔除 4 年正常老船替换后，净扩张占比 51.9%、归母扩张船款高达 <b>335.7 亿元</b>。这些船偏偏在 2027—2028 年全球 42%—46% 超级交付潮中下水，我给扩张船 0 增量利润、现金必须现在就扣，现状直接翻转为 <b>+65.7 亿元净负债</b>！", "plain": "第二刀更狠：公司表外签了还没付钱的造船账单半年飙涨 45% 冲到 <b>755 亿</b>，还有 <b>827 亿</b> 租船承诺！手里订的新船相当于现有船队的三分之一，扣掉换老船的份额，纯扩产要掏的归母船款就高达 <b>336 亿</b>！偏偏全行业 2027—2028 年都要集中下水抢货，新船不仅赚不到增量钱，账上刚挤出来的 270 亿净现金扣完这笔船款直接倒欠 <b>66 亿</b>！", "cites": ["2026H1 附注 p.160：船舶建造承诺 755.11 亿 + 租赁承诺 826.55 亿", "全行业手持订单占现役运力 42%—46%，2027 年运力增速或冲至 9%—14%"]}, {"id": "M4", "role": "bear", "topic": "cycle_moat", "round": "第一轮 · 空头真刺三：拒绝外推 Q3 美线脉冲，锚定 2023 年底盘给 8 倍，首轮盲定 10.06 元", "round_plain": "第一轮 · 空头第三刀戳穿业绩脉冲：三季度美线暴涨六成不可持续，给 8 倍首轮压到 10.06 元！", "time": "23:04", "act": {"text": "🩸 真刺三 · Q3 单季占前三季 55% 属脉冲 / 盲定公允 10.06 元（0.63 倍市净率）", "cls": "act-bear"}, "text": "第三根刺直指利润中枢：2026 年三季度单季净利 192.43 亿占了前三季度的 <b>55%</b>，跨太平洋美线收入同比飙涨 <b>+61.2%</b>（三季报 p.6），典型的红海绕行与台风脉冲，更别提美国 301 条款港口费暂缓期将在 <b>2027 年 1 月 9 日</b>到期！我锚定 2023 年全年实绩 238.6 亿，剥离 27.7 亿税后净利息防双算，再扣 10.7 亿绿色双燃料重置折旧缺口，得跨周期常态自由盈余 <b>200.2 亿元</b>。重资产周期股一刀切给 8 倍，首轮双盲底线仅 <b>10.06 元/股</b>（恰等于近 6 年 0.63 倍市净率铁底）。@多头猎手（林奇） 请正面接招四问！", "plain": "第三刀戳穿盈利泡沫：今年三季度单季利润占了前三季度的五成半，美线收入暴涨六成，纯属地缘危机和拥堵打出的脉冲，而且明年 1 月 9 日美国 301 港口费暂缓就到期！我按 2023 年正常年份算，剥掉现金利息和换环保新船的折旧缺口，稳态赚 <b>200.2 亿</b>，强周期重资产给 8 倍，首轮盲定只值 <b>10.06 元</b>（正好是过去六年 0.63 倍市净率底价）！", "cites": ["2026Q3 报 p.6：单季净利占前三季 55%，跨太平洋线收入同比 +61.2%", "空头首轮盲定：常态盈余 200.2 亿 × 8.0 倍 - 净负债 65.7 亿 = 10.06 元/股"]}, {"id": "M5", "role": "bull", "topic": "cycle_moat", "round": "第一轮 · 多头立论与反杀：26Q1 欧美亏损季单季狂赚 59 亿 + 52 亿零周期港口压舱石", "round_plain": "第一轮 · 多头亮剑反杀：一季度欧美巨头亏钱时它照样赚 59 亿，还有 52 亿零周期码头摇钱树！", "time": "23:07", "replyTo": "M4", "act": {"text": "🛡️ 护城河硬验 · 单箱省 150—250 美元 / 52 亿港口联营遭 8 倍错杀", "cls": "act-bull"}, "text": "空头把全球最低成本的航运+码头航母当成二流散货船一刀切给 8 倍，属于严重错杀！两记硬证据摆上桌面：① <b>淡季实战成本代差</b>：海洋联盟直航网叠加 4.14% 极低费用率，铸就较欧洲双雄低 <b>150—250 美元/标准箱</b> 的护城河——铁证就在 <b>2026 年一季度淡季</b>，马士基海运亏 1.92 亿美元、以星亏 0.86 亿美元，中远海控几乎零利息收入下照样单季稳赚归母 <b>58.77 亿元</b>（年化 235 亿）！② <b>52 亿零周期压舱石</b>：账上 785 亿长投重仓上港集团 15.55%、青岛港、福临门及全球 40 个港口，联营收益从 46.9 亿一路稳增至 58 亿年化，叠加中远海运港口，去重非集运稳赚 <b>52.0 亿</b>，1.75% 国债利率下至少值 13.5 倍（702 亿），怎能一刀切 8 倍？！", "plain": "空头拿 8 倍一刀切简直是冤杀好人！看两份铁证：第一，今年一季度行业大冷天，欧洲老大马士基海运亏了近 2 亿美元，中远海控在几乎没吃利息的情况下单季照样稳赚 <b>58.8 亿</b>，说明它每运一个箱子比欧洲对手硬省 150 到 250 美元！第二，它还控股全球 40 个大码头、重仓上港和青岛港，这块收过路费的生意一年稳赚 <b>52 亿</b>，在 1.75% 低利率下至少值 13.5 倍，怎么能和集装箱船混一起按 8 倍甩卖？", "cites": ["2026Q1 实盘对比：马士基海运亏 1.92 亿美元 / 以星亏 0.86 亿美元 vs 中远净赚 58.77 亿", "2026H1 附注七、17：长投 785.2 亿（上港 248 亿 / 青岛港 114 亿 / 福临门 57.6 亿）"]}, {"id": "M6", "role": "bull", "topic": "cash_trap", "round": "第一轮 · 多头回应财司存款：附注实证年息 1.81% + 集团兜底函，反杀提前扣扩产船款双杀", "round_plain": "第一轮 · 多头硬据反杀财司与造船刺：财司实得年息 1.81% 非活期抽血，提前扣 336 亿却给 0 利润属双杀！", "time": "23:07", "replyTo": "M2", "act": {"text": "🛡️ 证据反杀 · 财司年息 1.81% 守 25% 下限 / 现状净现金 327.4 亿 / 首轮 17.95 元", "cls": "act-bull"}, "text": "逐一反杀空头四问：① <b>财务公司绝非 0.15% 抽血</b>：半年报附注 p.162 白纸黑字写着上半年实得利息 7.10 亿，折合年化 <b>1.81%</b> 贴合大额协定市场利率，且集团签有 2026—2028 兜底承诺、近三年派现 515 亿+注销回购 112 亿支取零阻碍，折价严守铁律 25% 下限（-195.24 亿）；② 空头一边骂三季度营收是脉冲，一边拿拔高的滚动营收按 21 天扣营运底仓属双标，按常态 18 天扣 108.5 亿，现状归母净现金 <b>327.4 亿元</b>；③ <b>把 336 亿未来扩产船款提前从现状扣光、却给 63 万箱全新大船 0 利润 0 残值</b>是赤裸裸的双杀！按铁闸一现状与达产分开算，稳态 <b>232.2 亿</b>（纯无息 13% 利润率，国际单箱已大砍至 1,120 美元），分部合计首轮盲定 <b>17.95 元/股</b>！", "plain": "我逐条反杀！第一，半年报附注写得清清楚楚，财务公司半年实发利息 7.1 亿（年化 1.81%），根本不是 0.15% 活期抽血，而且分红五百多亿随取随用，顶多按铁律打 25% 折价！第二，你提前把未来几年才付的 336 亿扩产船款从今天现金里扣光，却把对应的新大船当成一分钱不赚的空气，属于典型双杀！剥掉利息按 1,120 美元低运价算，稳态赚 <b>232.2 亿</b>，现状净现金 <b>327.4 亿</b>，首轮估 <b>17.95 元</b>！", "cites": ["2026H1 附注 p.162：财务公司存款利息 7.10 亿（年化 1.81%）", "多头首轮盲定：52 亿×13.5 倍 + 180.2 亿×9.5 倍 + 净现金 327.4 亿 = 17.95 元/股"]}, {"id": "M7", "role": "bear", "topic": "cash_trap", "round": "第二轮 · 空头核验认账：查实附注撤回三项指控，现状净现金收敛至 -309.6 亿", "round_plain": "第二轮 · 空头有错就认：翻完附注痛快撤回 30% 折价、8 倍一刀切与提前扣船款，净现金只差 18 亿！", "time": "23:09", "replyTo": "M6", "act": {"text": "✅ 主动撤刺让步 · 接受 25% 财司折价 / 联营升至 11 倍 / 净现金收敛至 309.6 亿", "cls": "act-bear"}, "text": "有附注实据我就认，绝不硬扛！核验 2026 半年报附注 p.162 后主动撤回四处过严指控：① <b>接受财司 25% 折价下限（-195.24 亿）</b>，但保留 55.5% 集中度警示；② 接受不用三季度脉冲营收扣底仓，改按 2025 法定营收 2,195 亿取铁律上限 21 天（-126.29 亿）；③ 同意按铁闸一<b>把 336.5 亿扩张船款移入达产口径</b>，不再提前从现状扣除；④ 认可 52.5 亿联营收益真实低周期，改给 11 倍并撤回“0.63 倍市净率当公允”。修正后我方现状归母净现金 <b>309.6 亿元</b>，与多头 327.4 亿仅差底仓天数 17.8 亿元！", "plain": "我核对完半年报附注，有实锤就痛快认账！财务公司确实给 1.81% 利息，我撤回 30% 折价改成 25%；营运底仓改用 2025 年正常营收算 21 天；未来扩张船款移去达产口径不提前扣；港口联营也撤回 8 倍一刀切改给 11 倍！这么一调，我算出的现状真净现金是 <b>309.6 亿</b>，跟多头只差不到 18 亿！", "cites": ["空头二轮现状净现金：1,518.93 - 732.32 - 195.24 - 126.29 - 65.44 - 90.00 = 309.6 亿"]}, {"id": "M8", "role": "bear", "topic": "ship_capex", "round": "第二轮 · 空头精准补刀：戳破多头达产运力“只扣 63 万箱船款、却按 113 万箱算利润”矛盾", "round_plain": "第二轮 · 空头犀利补刀：你达产利润按 113 万箱算，扣钱却只扣 63 万箱，这账自相矛盾！", "time": "23:09", "replyTo": "M5", "act": {"text": "🗡️ 保留并补刀 · 抓出达产运力口径冲突 + 23Q4 实绩仅 17.9 亿 / 上修至 14.20 元", "cls": "act-bear"}, "text": "但有两记硬刀我绝不松口！① <b>达产口径自相矛盾</b>：你算达产增量利润按“净增 113 万标准箱”加了 +29.5 亿，但在达产净现金里只扣了我算的 63 万箱扩张款 336.5 亿！二选一：只认 63 万箱，利润按比例缩至 +16.5 亿；要认 113 万箱就得扣全部 647 亿船款！② <b>拒绝把 13% 利润率乘到放大后的 2,000 亿营收上</b>：2023 年四季度无红海状态下公司单季只赚 17.89 亿（年化 72 亿），把运力扩 20% 和维持高利润率两头通吃不现实！我锚定 2023 全年实绩叠加联营增量得稳态 <b>205.1 亿</b>（分歧已缩至 13.2%），综合 9.06 倍二轮修正公允 <b>14.20 元/股</b>，请 @安全边际裁判（马克斯） 准备裁定！", "plain": "不过我有两刀绝不让步！第一，你算新船赚钱按净增 113 万箱加了近 30 亿利润，扣造船款却只按 63 万箱扣了 336 亿，哪有这种好事？第二，2023 年底没有红海危机时公司一季度才赚不到 18 亿，你不能既把运力做大又保住 13% 高利润率两头占便宜！我二轮把稳态利润调到 <b>205.1 亿</b>、合理价上修到 <b>14.20 元</b>，咱俩利润分歧已经缩到 13.2% 可以交裁判了！", "cites": ["空头二轮修正：集运 158.9 亿×8.5 倍 + 联营 46.2 亿×11 倍 + 净现金 309.6 亿 = 14.20 元/股", "历史冷冬对照：2023Q4 单季归母净利润 17.89 亿元"]}, {"id": "M9", "role": "bull", "topic": "ship_capex", "round": "第二轮 · 多头认领达产补刀并反杀 23Q4 谷底论：净现金差 9 亿、稳态分歧缩至 10.8% 收口", "round_plain": "第二轮 · 多头痛快认领达产只算 63 万箱，拿 26Q1 反杀谷底论，主动下调至 17.42 元完美收口！", "time": "23:11", "replyTo": "M8", "act": {"text": "✅ 认领达产口径 + 🛡️ 26Q1 淡季硬据反杀 / 稳态 227.3 亿 / 二轮收口 17.42 元", "cls": "act-bull"}, "text": "两项坦诚收口：① <b>认领补刀一</b>，达产口径严格只计 <b>63 万箱自有净扩张与 336.5 亿扣款</b>，增量利润压至保守 +20.6 亿（回报仅 6.1%），50 万箱租船视作接续现有租船零净增；营运底仓取中值 19.5 天，现状净现金 <b>318.7 亿</b>（仅差你 9.1 亿=6 分钱）！② <b>反杀 23Q4 极寒论</b>：23Q4 马士基单季暴亏 9.2 亿美元属不可持续的行业大出血，我方 1,980 亿常态营收是用已付清款的 366 万箱实盘运力乘大砍后的 1,100 美元低运价算出来的，更有 26Q1 欧美亏钱我赚 59 亿硬证！且空头漏拆了中远海运港口控股码头的自身盈利，去重非集运实为 52 亿（13 倍）+ 集运 175.3 亿（9.5 倍），二轮收口 <b>17.42 元/股</b>，双方稳态分歧仅 <b>10.8%</b>，请 @安全边际裁判（马克斯） 落锤！", "plain": "补刀我痛快认账！达产只算 63 万箱净增、扣足 336.5 亿船款，增量利润砍到 20.6 亿；营运底仓折中按 19.5 天算，咱俩净现金只差 9 亿（每股六分钱）！至于 2023 年四季度那是马士基暴亏 9 亿美元的极端失血季，今年一季度实测欧系亏钱咱们照赚 59 亿才是真护城河！我稳态微调到 <b>227.3 亿</b>、二轮收口 <b>17.42 元</b>，双方利润分歧只剩 10.8%，交由裁判落锤！", "cites": ["2026H1 附注十、1(3) p.154：中远海运港口流动资产 119.58 亿 vs 总负债 343.68 亿", "多头二轮收口：52 亿×13.0 倍 + 175.3 亿×9.5 倍 + 净现金 318.7 亿 = 17.42 元/股"]}, {"id": "M10", "role": "judge", "topic": "verdict", "round": "第三轮 · 裁判物理双盲落锤：逐刺二元裁决，锁死 Swarm 盲定公允 15.50 元", "round_plain": "第三轮 · 裁判落锤定音：免加时终审！锁死净现金 310 亿、稳态 212 亿、公允 15.50 元！", "time": "23:17", "replyTo": "M9", "act": {"text": "⚖️ 裁判终审（v5.1）· 净现金 310 亿 / 常态 212 亿 × 9.70 倍 → 盲定 15.50 元", "cls": "act-judge"}, "text": "双方净现金仅差 9.1 亿、常态自由盈余分歧收窄至 10.8%（≤15% 闸门），免加时直接落锤！① <b>现状净现金锁死 310.0 亿元</b>（自由现金 1,518.94 - 含租刚性债 732.32 - 财司 25% 折价 195.24 - 20.5 天常态底仓 123.28 - 母公司应付股利 65.44 - 东方海外及少数股利 92.70）；达产扣 336.5 亿扩张船款得 <b>+26.5 亿净负债</b>。② <b>常态自由盈余锁死 212.0 亿元</b>（去重非集运 49.5 亿 + 集运无息 12% 利润率税后归母 175.0 亿 - 双燃料重置折旧缺口 12.5 亿；达产 230.5 亿）。③ <b>分部估值</b>：非集运 12 倍（594 亿）+ 集运 9 倍（1,462.5 亿）= 综合 9.70 倍，<b>A 股盲定公允 15.50 元/股</b>（0.98 倍市净率），二档 <b>12.09—13.02 元</b>（上沿精准咬合近 2 年 0.82 倍铁底），一档 <b>≤10.54 元</b>（0.66 倍）。请宿主揭盲！", "plain": "双方数据已经高度收敛，直接落锤终审！第一，真净现金锁死 <b>310 亿</b>（财务公司按 25% 折价、扩产船款移去达产口径）；第二，剔除全部现金利息后，跨周期稳态赚 <b>212 亿</b>（其中 49.5 亿来自零周期港口与联营）；第三，港口联营给 12 倍、集运主业给 9 倍，算出蒙眼公允价 <b>15.50 元</b>！正常建仓区 <b>12.09—13.02 元</b>（刚好卡在近两年最低市净率 0.82 倍），左侧重锤 <b>10.54 元以下</b>！交宿主开盲盒！", "cites": ["Swarm v5.1 盲定坐标：ev_delta -310.0 亿｜steady_oe 212.0 亿｜公允 15.50 元", "A 股击球区：二档 12.09—13.02 元（0.76—0.82× PB）/ 一档 ≤10.54 元（0.66× PB）"]}, {"id": "M11", "role": "host", "topic": "verdict", "round": "宿主揭盲与交叉警报 · 两套盲定公允仅差 4.8%，但内部净现金差 182 亿、利润差 46 亿！", "round_plain": "黑箱开启！两套蒙眼模型都喊 18 元太贵，但内部藏着 182 亿现金和 46 亿利润的大错位，有请法医破案！", "time": "23:18", "replyTo": "M10", "act": {"text": "🔓 揭盲现价 18.00 元 / 17.61 港元 · 派驻 Carbon 法医官破案 v5.2", "cls": "act-host"}, "text": "黑箱拆封！实时行情：A 股 <b>18.00 元</b>、H 股 <b>17.61 港元</b>（汇率 0.8497，5 年走廊折价 21.21%）。神奇的是，两套完全隔离的双盲模型方向 100% 一致——Flow B（v5.0）公允 <b>16.28 元</b>、Swarm（v5.1）公允 <b>15.50 元</b>（仅差 4.8%），双双判定现价高估、严禁追高！但深扒内部发现重大补偿性结构分歧：<b>净现金相差 182 亿（-492 vs -310 亿）、常态盈余相差 46 亿（166 vs 212 亿）、倍数相差 2.3 倍（12.0 vs 9.7 倍）</b>！严禁简单取平均和稀泥，立即派驻专职 <b>@法医对账官（Carbon）</b> 穿透巨潮原件逐案合龙！", "plain": "盲盒打开！今天 A 股卖 <b>18.00 元</b>、港股卖 <b>17.61 港元</b>，两套背靠背模型算出的身价分别是 <b>16.28 元</b> 和 <b>15.50 元</b>，异口同声判定现在买贵了、坚决不追高！不过拆开零件一看，两套模型的净现金居然差了 182 亿、稳态利润差了 46 亿，纯属互相抵消碰巧撞在一起！绝不和稀泥，马上请法医官翻巨潮原件彻底破案！", "cites": ["Flow B v5.0：ev_delta -492.06 亿 / steady_oe 166.09 亿 / 12.00× → 16.28 元", "Swarm v5.1：ev_delta -310.00 亿 / steady_oe 212.00 亿 / 9.70× → 15.50 元"]}, {"id": "M12", "role": "forensic", "topic": "ship_capex", "round": "法医破案一 · 确立新租赁准则唯一闭合方程，纠偏 v5.0 剔租与扣息双错", "round_plain": "法医破案一：抓出前一套“既抹掉 427 亿租赁债、分子又重复扣了 20 亿利息”的口径漏洞！", "time": "23:42", "replyTo": "M11", "act": {"text": "🔬 破案一 · Post-IFRS 16 全债无杠杆唯一闭合（免双扣 20.4 亿息 + 8.2 亿本金差）", "cls": "act-judge"}, "text": "穿透 2026 半年报附注七、21/25（p.117/123）破获第一案：公司 427.40 亿表内租赁负债不仅涵盖运输船（且存在每年 18—31 亿光租留购转固），还包含 29.32 亿港口特许权与土地负债，<b>v5.0 在企业价值中直接抹去 427.40 亿租赁债导致净现金严重虚高</b>，且无法与马士基、长荣同尺对比！法医裁定唯一全球标准：<b>分母全额计入 732.32 亿含租刚性债</b>，同时<b>分子严格改用无杠杆税后核心经营利润</b>——剔除 v5.0 重复扣减的约 <b>20.40 亿元</b> 债务与租赁税后利息以及 <b>8.23 亿元</b> 租赁本金差额（营业成本中 117.20 亿/年使用权摊销已 100% 覆盖租船续期）！", "plain": "第一桩大案破了！前一套模型把 427 亿租船和码头租赁负债从欠债表里抹掉了，显得净现金虚高，但算利润时又把债务利息和租船本金全扣了一遍，两头打架！法医查实这 427 亿里还有到期要买断的船和码头特许权，必须全额当欠债扣进企业价值；但既然分母扣了债，分子就绝不能再重复扣那 20 多亿利息和 8 亿租金差额，这下分子分母 100% 严丝合缝！", "cites": ["2026H1 附注七、21/25（p.117/123）：使用权资产船舶留购转固（25年 31.46 亿 / 26H1 18.33 亿）", "2026H1 附注七、43/47（p.134/136）：1 年内及长期租赁负债合计 416.07 亿（26Q3 升至 427.40 亿）"]}, {"id": "M13", "role": "forensic", "topic": "cash_trap", "round": "法医破案二 · 12 步逐实体现金穿透：纠偏全资误杀 + 硬扣三大隐性负债，锁死 -268.38 亿", "round_plain": "法医破案二：还全资集运清白、硬扣长滩亏本 42.8 亿与境外税 70.2 亿，铁定真净现金 268.38 亿！", "time": "23:48", "replyTo": "M2", "act": {"text": "🔬 破案二 · 12 步逐实体穿透锁死 ev_delta = -268.38 亿（达产 +81.62 亿）", "cls": "act-judge"}, "text": "穿透 2026 半年报附注七、1（p.91）与附注十、1（p.154）破获第二案：780.95 亿财司存款全部位于 <b>100% 全资的境内主体</b>（v5.0 按 82.33% 一刀切错把超百亿全资现金划给了少数股东），且中远海运港口 <b>27.35% 直接上市少数股东依法对称分担 48.90 亿元港口净负债</b>（下属项目级少数股东 19.1 亿无追索债留作安全垫）。同时，法医推翻 v5.1 模糊对冲做法，逐笔硬扣三大表内隐性负债：① 长滩码头 20 年亏本合同归母 <b>-42.82 亿</b>（60.25×71.07%）；② 港口认沽权及长应付职工归母 <b>-15.25 亿</b>；③ 200.46 亿境外未汇回利润递延税按 60% 永久境外造船/H 股派息免税、40% 折现锁死 35% 现值 <b>-70.16 亿</b>！加 7 折美的/广州港股权 +29.45 亿（分子剔股利防双算），锁死唯一 <b>ev_delta = -268.38 亿元</b>（达产扣 350 亿净扩张资本开支得 <b>+81.62 亿元</b>）！", "plain": "第二案把 1,525 亿现金拆到了每一家子公司！一查附注发现，781 亿财司存款全在 100% 全资的境内公司手里，不能按 82% 一刀切冤杀；而中远海运港口的小股东也得按 27.35% 帮着扛掉 48.9 亿港口净债。反过来，Swarm 裁判漏扣的三颗隐藏雷必须一分不少硬扣：美国长滩码头 20 年亏本协议扣 42.8 亿、码头认沽权等扣 15.3 亿、200 亿境外未汇回利润递延税按真实汇回折现扣 70.2 亿！十二步算下来，真净现金唯一锁死 <b>268.38 亿元</b>（每股 1.76 元）！", "cites": ["2026H1 附注七、1（p.91）：境外 609.83 亿 + 财司 780.95 亿 + 境内银行 23.64 亿", "2026H1 附注七、29（p.129）& p.137：境外递延税 200.46 亿 / 长滩拨备 60.25 亿"]}, {"id": "M14", "role": "forensic", "topic": "cycle_moat", "round": "法医破案三 · 揪出港口参股码头 11.2 亿双算，锁死非集运 48.80 亿与常态盈余 186.00 亿", "round_plain": "法医破案三：揪出前一套把青岛港算了两遍多算 11 亿！铁定稳态赚 186 亿（达产 209.5 亿）！", "time": "23:54", "replyTo": "M5", "act": {"text": "🔬 破案三 · 三表去重非集运 48.80 亿 + 纯集运 156.08 亿 → 锁死 steady_oe = 186.00 亿", "cls": "act-judge"}, "text": "联立 2025 年报与 2026 半年报分部表及母公司附注十九、3 破获第三案：中远海运港口分部净利 27.67 亿（归母 16.20 亿）<b>内部已经包含了青岛港（10.30 亿）、盐田（3.85 亿）等参股码头收益</b>，v5.0 将其与全集团联营收益叠加算作 60 亿属重复计算（虚高 11.20 亿）！精确去重并剔除美的/广州港股利 1.65 亿及留存摩擦 2.00 亿后，非集运稳态压舱石为 <b>48.80 亿元</b>（港口归母 21.00 亿 + 直投上港/福临门/财司等 27.80 亿）。纯集运按 <b>1,125 美元/标准箱</b>（较三季度深砍 -32.2%）算得无息税后归母 <b>156.08 亿元</b>，实扣自有船双燃料重置折旧缺口 <b>-15.25 亿</b> 与增量营运资金 <b>-3.63 亿</b>，唯一锁死 <b>steady_oe = 186.00 亿元</b>（达产匹配 350 亿净扩张扣款按 6.71% 回报加 23.50 亿得 <b>full_oe = 209.50 亿元</b>）！", "plain": "第三案揪出了一笔隐蔽的重复账！前一套说港口加联营稳赚 60 亿，其实青岛港、盐田码头早已算在中远海运港口的利润里了，直接加总多算了 11.2 亿！把重复部分和已经算进金融资产的美的股利全剔干净，零周期压舱石真实稳赚 <b>48.80 亿</b>。纯集运把运价从三季度 1,658 美元狠砍三成多压到 1,125 美元，算出无息纯利 <b>156.08 亿</b>，再扣掉 15.25 亿换绿色新船折旧缺口和 3.63 亿周转垫资，唯一稳态自由盈余铁定 <b>186.00 亿元</b>！", "cites": ["2025 年报（p.22/204-205）：集运分部 295.02 亿 + 港口分部 27.67 亿 + 母公司直投 29.59 亿 = 352.28 亿", "自有船双燃料重置缺口：(102.67 - 120.00) × 88.0% = -15.25 亿元"]}, {"id": "M15", "role": "forensic", "topic": "verdict", "round": "法医总定案 v5.2 · 综合 11.40 倍锁死 A 股公允 15.64 元 / H 股 14.50 港元，咬合历史铁底", "round_plain": "法医终极合龙 v5.2：A 股真身价 15.64 元、港股 14.50 港元，二档上限 13.02 元精准咬合两年铁底！", "time": "23:58", "replyTo": "M14", "act": {"text": "🎯 v5.2 唯一终版 · A 股公允 15.64 元（10.80—13.02 建仓）/ H 股 14.50 港元（10.01—12.07）", "cls": "act-judge"}, "text": "锚定 10 年国债 1.75%，分部拆骨零误差合龙：① 非集运垄断港口联营 48.80 亿给 <b>13.07 倍 = 637.80 亿</b>（仍较去重账面净资产折价 28%）；② 全球成本第一梯队集运主业 137.20 亿给 <b>10.80 倍 = 1,481.76 亿</b>（与 Swarm v5.1 集运主业 1,462.5 亿仅差 1.3%！）→ 核心企业价值 <b>2,119.56 亿元（综合 11.40 倍）</b>，加 268.38 亿真净现金得公允总市值 2,387.94 亿 → <b>A 股唯一公允 15.64 元/股</b>（0.98 倍市净率，1.25× 止盈红线 19.55 元）。第二档正常建仓区 <b>10.80—13.02 元</b>（上沿 13.02 元 <b>100% 精准咬合近 2 年最低市净率 0.82 倍</b>，滚动股息率 6.68%—8.06%）；第一档左侧重锤区 <b>≤10.80 元</b>（0.68 倍市净率，较近 6 年全期铁底 0.63 倍仅留 7.9% 余量）！H 股按 21.21% 走廊折价映射公允 <b>14.50 港元</b>、二档 <b>10.01—12.07 港元</b>、一档 <b>≤10.01 港元</b>！", "plain": "最后合龙定价！48.8 亿港口联营按 13.1 倍值 638 亿（比账面净资产还打七二折），137.2 亿低成本集运主业按 10.8 倍值 1,482 亿，加上 268 亿真净现金，算出 <b>A 股唯一合理身价 15.64 元</b>（不到 1 倍市净率）！正常建仓区锁死 <b>10.80—13.02 元</b>（上限 13.02 元分毫不差咬住近两年最低市净率 0.82 倍，股息超 6.7%）；跌穿 <b>10.80 元</b> 是左侧重锤黄金坑！港股对应合理价 <b>14.50 港元</b>、建仓区 <b>10.01—12.07 港元</b>、重锤 <b>10.01 港元以下</b>！", "cites": ["v5.2 SOTP 闭环：港口联营 637.80 亿 + 集运主业 1,481.76 亿 + 净现金 268.38 亿 = 2,387.94 亿（15.64 元/股）", "估值引擎实跑校验：0.00 元 / 0.00 港元 / 0 告警完美闭合"]}, {"id": "M16", "role": "host", "topic": "verdict", "round": "投委会主席总结 · 终审入库与四库同步：现价 T3 观望（建议仓位 0%），静待 2027 退潮砸坑", "round_plain": "主席总结拍板 · 四库全面对齐！今天 18 元和 17.61 港元全太贵，新仓 0% 捂紧钱包等回调！", "time": "23:59", "replyTo": "M15", "act": {"text": "🏁 四库原子同步完成 · T3 观望区（A 股 18.00 元 / H 股 17.61 港元严禁追高）", "cls": "act-host"}, "text": "全流程闭环收官！Flow B（v5.0）、Swarm 跨模型辩论（v5.1）与 Carbon 法医终审（v5.2）三轨互证：中远海控是全球集运成本曲线绝对王者，拥有 268.38 亿归母真净现金与 48.80 亿港口联营压舱石，但当前 A 股 <b>18.00 元</b>（较公允溢价 +15.1%，常态企业价值回报仅 <b>7.50%</b>）与 H 股 <b>17.61 港元</b>（较公允溢价 +21.5%，距 18.13 港元减仓红线仅一步之遥）均已提前透支三季度中东脉冲！投委会定级 <b>T3 观望区（宪法上限 12%，现阶段新仓 0%）</b>，盯紧 2027 年 1 月 9 日美国 301 大限与 2027—2028 新船交付潮砸出黄金坑，不见 <b>A 股 ≤13.02 元 / H 股 ≤12.07 港元</b> 绝不扣动扳机！", "plain": "收官拍板！三轮跨模型互证加巨潮法医逐页对账，结论铁板钉钉：中远海控是好船王、好分红、真低成本，但 <b>好公司也要等好价格</b>！今天 A 股 18 元、港股 17.61 港元都是买在三季度暴利高点上，港股甚至快摸到 18.13 港元的止盈红线了！新资金坚决 <b>0% 空仓观望</b>，耐心等明年新船下水和美国 301 关税消息把股价砸回 <b>A 股 13.02 元 / 港股 12.07 港元以下</b> 再分批捡便宜货！", "cites": ["四库同步：1.0 研报顶底横幅 / 主榜 JSON / 2.5 驾驶舱（含 v5.0/v5.1/v5.2 切换）/ 群聊剧场", "核心监测路标：2027-01-09 USTR 301 大限｜CCFI 跌回 1100 点淡季盈利代差｜50% 分红与回购履约"]}], "clash_cards": [{"topic": "cash_trap", "title": "交锋一：1,525 亿账面现金穿透、财司 781 亿存款与三大表内隐性负债", "title_plain": "吵架一：账上 1,525 亿现金有多少真能归股东？财务公司、长滩亏本和境外税怎么扣？", "verdictBadge": "🔬 12 步逐实体穿透锁死真净现金 268.38 亿", "bear": "780.95 亿（55%）存集团财司按 30% 折价（-234 亿），叠加 21 天营运底仓、应付股利及东方海外少数股东净现金，且须显式硬扣长滩亏本合同 60.25 亿与境外未汇回递延税 200.46 亿。", "bear_plain": "空头开火：一半多现金放在大股东财务公司要打七折，还要扣掉周转底仓、应付分红、东方海外小股东的钱，以及长滩亏本合同和境外补税暗雷！", "bull": "半年报附注证实财司年息 1.81% 贴近市场价、集团签 2026—2028 十日全额兜底函且近三年 515 亿分红支取无碍，应守 25% 折价下限；且境内集运 100% 全资，中远港口少数股东亦应分担港口净债。", "bull_plain": "多头拿附注反杀：财务公司实发年息 1.81% 不是白嫖，还有集团兜底函，顶多打 25% 折价；而且境内集运 100% 全资，港口小股东也得帮着分担港口欠债！", "rebuttal": "空头核实附注后主动接受 25% 财司折价；Flow B 与 Swarm 却因租赁负债口径与隐性债处理不一导致净现金相差 182 亿。", "rebuttal_plain": "空头痛快接受 25% 折价，但两套模型在租赁债和隐藏负债上算出了 182 亿差距。", "judge": "Carbon 法医 12 步逐实体破案：纠偏全资现金误杀，对称加回港口直接少数股东净债分担 +48.90 亿，同时铁面硬扣长滩归母 -42.82 亿、港口认沽权等 -15.25 亿及境外递延税 35% 现值 -70.16 亿，锁死 ev_delta = -268.38 亿元！", "judge_plain": "法医逐家子公司算明白：既还全资集运清白、让港口小股东分担 48.9 亿净债，又一分不少扣掉长滩亏本 42.8 亿和境外税折现 70.2 亿，最终真净现金锁死 268.38 亿！"}, {"topic": "ship_capex", "title": "交锋二：427 亿表内租赁负债口径与 755 亿造船承诺（现状 vs 达产配比）", "title_plain": "吵架二：427 亿租船债和 755 亿新船订单，怎么算才不重复扣钱也不画大饼？", "verdictBadge": "⚖️ 确立 Post-IFRS 16 唯一闭合 + 达产净扩扣 350 亿", "bear": "造船承诺半年暴增 45% 至 755 亿，空头首轮将 336 亿扩张船款提前扣入现状并给 0 利润；二轮抓出多头达产按 113 万箱算利润却只按 63 万箱扣船款的矛盾。", "bear_plain": "空头紧盯 755 亿造船账单，先想把扩产船款直接从今天现金扣光，二轮又抓到多头“算利润按 113 万箱、扣钱却只扣 63 万箱”的把柄！", "bull": "提前扣未来船款却给新船 0 利润 0 残值属双杀；二轮痛快认领达产仅计 63 万箱净增与 336.5 亿扣款，826.55 亿租船承诺属到期替换接续，租金摊销已进成本。", "bull_plain": "多头反驳不能把未来新船当空气白扣钱，二轮痛快认账达产只按 63 万箱算、扣足 336.5 亿船款，租船承诺是到期续租不额外加债。", "rebuttal": "多空达成现状与达产分离共识，但 Flow B 抹掉 427 亿租赁债却在分子扣利息，与 Swarm 含租口径打架。", "rebuttal_plain": "多空在扩产船款上谈拢了，但前一套模型和辩论在 427 亿租赁债上口径打架。", "judge": "法医确立 Post-IFRS 16 唯一闭合：分母全额计入 732.32 亿含租刚性债，分子采用无杠杆税后经营利润（剔除重复扣减的 20.4 亿利息与 8.2 亿本金差），达产口径严格扣除 +350.00 亿归母净扩张资本开支（full_ev_delta = +81.62 亿）配比 +23.50 亿审慎回报！", "judge_plain": "法医定死铁规矩：427 亿租赁债全额算欠债，算利润时不再重复扣利息；未来新船和码头扩产实扣 350 亿船款，只按保守 6.7% 回报加 23.5 亿利润，绝不画饼！"}, {"topic": "cycle_moat", "title": "交锋三：2027 世纪交付潮下的跨周期盈利中枢与港口联营压舱石去重", "title_plain": "吵架三：明年全行业新船下水打价格战，中远常态到底能稳赚多少？港口联营值多少？", "verdictBadge": "🛡️ 26Q1 硬验成本王 + 🔬 去重锁死 186.00 亿", "bear": "三季度单季净利占前三季 55%、美线暴涨 61% 纯属事件脉冲，面对 2027—2029 全球 42%—46.5% 订单潮、红海复航与 2027.1.9 美国 301 大限，不能把高点当常态。", "bear_plain": "空头敲响警钟：三季度暴赚纯属中东脉冲，明年全行业超过四成运力的新船下水加上美国 301 关税到期，绝不能把景气高点当成常态！", "bull": "2026Q1 淡季马士基海运亏 1.92 亿美元、以星亏 0.86 亿美元时，中远零息差单季仍稳赚 58.77 亿（年化 235 亿），单箱较欧系省 150—250 美元，且有垄断港口与上港联营零周期托底。", "bull_plain": "多头甩出铁证：今年一季度行业最冷时欧美巨头全亏钱，中远单季照样赚近 59 亿！靠的就是每箱省出两百美元的超低成本和全球 40 个码头稳赚的过路费！", "rebuttal": "多空常态盈余收口至 205.1 vs 227.3 亿（分歧 10.8%），但 Flow B 却把中远海运港口账内的青岛港/盐田参股码头重复算进联营虚增了 11.2 亿。", "rebuttal_plain": "多空利润差距缩到一成以内，但法医复查发现前一套把青岛港重复算了两遍！", "judge": "法医三表联立去重非集运压舱石为 48.80 亿（剔美的股利防双算），纯集运按 1,125 美元低运价得无息税后 156.08 亿，实扣双燃料重置折旧缺口 -15.25 亿与增量营运资金 -3.63 亿，锁死 steady_oe = 186.00 亿元（达产 209.50 亿）！", "judge_plain": "法医剔除重复算的 11.2 亿，把港口联营钉死 48.8 亿；集运运价狠砍三成多压到 1,125 美元再扣足换环保船差价，铁定跨周期稳赚 186 亿元！"}, {"topic": "verdict", "title": "交锋四：合理倍数、近 6 年市净率铁底校验与 A/H 实战挂单坐标", "title_plain": "吵架四：到底值几倍估值？今天 A 股 18 元、港股 17.61 港元能不能买？", "verdictBadge": "⏳ 唯一公允 15.64 元 / 14.50 港元（现价 T3 不追高）", "bear": "强周期重资产应压低倍数（首轮 8 倍 → 二轮 9.06 倍），一档重锤线应紧贴近 6 年全期真实市净率铁底 0.63 倍（10.00 元）。", "bear_plain": "空头坚持强周期重资产不能给高倍数，抄底重锤必须贴着过去六年 0.63 倍市净率铁底等！", "bull": "1.75% 低国债利率下，垄断港口联营应给 13 倍、低成本高分红集运主业给 9.5 倍（综合 10.3 倍），二档应覆盖近 2 年 0.82 倍市净率铁底。", "bull_plain": "多头认为现在国债利率不到 1.8%，收过路费的码头值 13 倍、全球最省钱的集运船王给 9.5 倍完全合理！", "rebuttal": "揭盲后发现 A 股 18.00 元、H 股 17.61 港元同时高于 Flow B（16.28 元）与 Swarm（15.50 元）两套盲定公允价！", "rebuttal_plain": "打开盲盒一看，今天股价把两套模型算的合理身价全甩在身后了！", "judge": "法医 v5.2 分部合龙：非集运 13.07 倍（637.8 亿）+ 集运 10.80 倍（1,481.8 亿）= 综合 11.40 倍，加 268.4 亿净现金锁死 A 股公允 15.64 元（二档 10.80—13.02 元精准咬合近 2 年 0.82 倍铁底、一档 ≤10.80 元贴近 6 年铁底）；H 股公允 14.50 港元（二档 10.01—12.07 港元）。当前 T3 观望，严禁追高！", "judge_plain": "法医一锤定音：A 股真身价 15.64 元、港股 14.50 港元！今天卖 18 元和 17.61 港元全太贵，新仓 0% 管住手，等跌进 A 股 13.02 元或港股 12.07 港元以下再分批上车！"}], "unblind": {"sealed_title": "🔒 物理双盲黑箱已拆封 · 宿主零偏见揭盲对照（2026-12-02 实时）", "sealed_desc": "三席跨模型辩论全程零接触现价（A 股 18.00 元 / H 股 17.61 港元）；Flow B（16.28 元）与 Swarm（15.50 元）独立双盲方向 100% 一致，经 Carbon 法医逐页核验巨潮原件破解租赁债、隐性负债与参股码头双算后，唯一合龙 A 股公允 15.64 元（0.98× PB）与 H 股公允 14.50 港元，双市场现价均高于公允，坚决空仓观望等回调！", "sealed_desc_plain": "黑箱彻底打开！今天 A 股卖 18.00 元、港股卖 17.61 港元，两套蒙眼模型不约而同算出 16.28 元和 15.50 元，法医逐页翻原表铁定唯一真身价：A 股 15.64 元、港股 14.50 港元！现在不管买 A 股还是港股都比合理身价贵出一大截（港股更是快摸到 18.13 港元减仓红线），新资金坚决 0% 空仓观望，等明年周期退潮砸出便宜货再动手！", "header_title": "🎯 中远海控（601919.SH / 01919.HK）v5.2 法医统一版实战揭盲看板", "header_badge": "T3 观望不追高区 · 宪法单票上限 12% · 现阶段新仓 0%（等回落 ≤13.02 元 / 12.07 港元）", "stats": [{"k": "今日实时现价 / 实时 True EV", "v": "A 股 18.00 元（True EV 2,479.92 亿）｜ H 股 17.61 港元（等值 EV 2,016.26 亿）", "color": "warn"}, {"k": "v5.2 唯一公允中枢 / 相对溢价", "v": "A 股 15.64 元（溢价 +15.1% · 0.98× PB）｜ H 股 14.50 港元（溢价 +21.5%）", "color": "judge"}, {"k": "现价常态内生回报 / 滚动股息率", "v": "A 股 EV 回报 7.50%（13.33×）/ 股息 4.83% ｜ H 股 EV 回报 9.23% / 股息 5.81%", "color": "bear"}, {"k": "两档黄金击球坐标（A / H）", "v": "A 股二档 10.80—13.02 元（重锤 ≤10.80）｜ H 股二档 10.01—12.07 港元（重锤 ≤10.01）", "color": "bull"}], "stats_plain": [{"k": "今天多少钱？便宜吗？", "v": "一点不便宜！A 股 18.00 元比合理价 15.64 元贵了 15.1%，港股 17.61 港元比合理价 14.50 港元贵了 21.5%，快摸到 18.13 港元减仓红线！", "color": "warn"}, {"k": "现在买一年能赚多少真回报？", "v": "A 股按正常年份算真回报只有 7.5%（股息 4.83%），面对明年全行业四成新船下水大潮，赔率完全划不来！", "color": "bear"}, {"k": "跌到什么价位才值得动手买？", "v": "死守两条铁线：A 股跌进 10.80—13.02 元（或港股 10.01—12.07 港元）分批建底仓 4%—7%；跌破 A 股 10.80 元（港股 10.01 港元）闭眼重锤打满 12%！", "color": "bull"}, {"k": "未来一年死盯哪三条生死线？", "v": "① 2027 年 1 月 9 日美国 301 港口费暂缓到期谈判结果；② 运价跌回 1,100 美元淡季时能否继续碾压欧美对手赚钱；③ 造船花大钱年份 50% 分红+回购绝不爽约！", "color": "judge"}], "grid_headers": ["实战击球档位（v5.2 唯一终版）", "A 股价格（601919.SH）", "H 股走廊映射（01919.HK）", "相对公允折溢价", "A 股 True EV / 常态内生回报", "A 股市净率 / 滚动股息率", "实战挂单纪律（强周期现金牛 · 上限 12%）"], "grid_rows": [["<b>🔥 第一档 · 左侧重锤区</b>", "<b>≤ 10.80 元</b>（-40.0%）", "<b>≤ 10.01 港元</b>（-43.2%）", "<b>≤ 69.1%</b>（打 6.9 折）", "≤ 1,380.6 亿<br><b>EV/OE ≤ 7.42×（≥ 13.47%）</b>", "<b>≤ 0.68×</b> / ≥ 8.06%<br>（紧贴 6 年 0.63× 铁底）", "扣净现金 268 亿与港口联营 638 亿后，366 万箱集运主业仅卖 <b>5.41×</b>！左侧果断打满 <b>10%—12%</b>"], ["<b>✅ 第二档 · 正常建仓区</b>", "<b>10.80 — 13.02 元</b>", "<b>10.01 — 12.07 港元</b>", "<b>69.1% — 83.2%</b>", "1,380.6 — 1,719.6 亿<br><b>10.82% — 13.47%</b>", "<b>0.68 — 0.82×</b> / 6.68%—8.06%<br>（上沿咬合近 2 年 0.82× 铁底）", "<b>核心分批建仓带！</b>供给潮砸坑入网后阶梯建底仓 <b>4%—7%</b>（H 股折价超 21% 时优先港股通）"], ["<b>⚖️ 法医公允价值中枢</b>", "<b>15.64 元</b>（-13.1%）", "<b>14.50 港元</b>（-17.7%）", "100.0%（锚点）", "2,119.6 亿<br>11.40×（8.78%）", "0.98× / 5.56%", "非集运 13.07× + 集运 10.80× + 净现金 268 亿零误差闭合；老仓持有吃息，新仓禁追高"], ["<b>📍 今日实时现价（T3 观望）</b>", "<b>18.00 元</b>（基准）", "<b>17.61 港元</b>（基准）", "<b>A +15.1% / H +21.5%</b>", "2,479.9 亿<br><b>13.33×（仅 7.50%）</b>", "1.13× / 4.83%<br>（H 股 5.81% 逼近减仓线）", "<b>⏳ 新仓 0% 严禁追高！</b>三季度脉冲末班车，H 股距 18.13 港元减仓线仅一步之遥，持仓可逢高兑现"], ["<b>🚨 高估止盈红线</b>", "<b>≥ 19.55 元</b>（1.25×）", "<b>≥ 18.13 港元</b>（1.25×）", "<b>≥ 125.0%</b>", "≥ 2,716.6 亿<br>≥ 14.60×（≤ 6.85%）", "≥ 1.23× / ≤ 4.45%", "周期躁动止盈区：触及 <b>1.25×</b> 分批减持，冲至 <b>1.35×</b>（A 21.11 元 / H 19.58 港元）纪律清仓"]], "grid_headers_plain": ["买点档位（v5.2 终极统一）", "A 股价格", "港股价格", "比合理价便宜还是贵", "按正常年份算年化真回报", "市净率 / 股息率", "大白话操作指南"], "grid_rows_plain": [["<b>🔥 左侧重锤抄底区</b>", "<b>10.80 元以下</b>", "<b>10.01 港元以下</b>", "打 6.9 折以下", "<b>13.47% 以上</b>（港股 18%+）", "<b>0.68 倍</b> / 息 8.1%+", "扣完净现金和港口，全球最省钱的集运船队只卖 5 倍多白菜价！果断打满 <b>10%—12%</b> 封顶仓！"], ["<b>✅ 正常分批建仓区</b>", "<b>10.80 — 13.02 元</b>", "<b>10.01 — 12.07 港元</b>", "打 6.9 — 8.3 折", "<b>10.82% — 13.47%</b>", "<b>0.68—0.82 倍</b> / 息 6.7%—8.1%", "上限 13.02 元刚好卡住近两年铁底！等明年运价回落跌进来，分批买 <b>4%—7%</b> 底仓！"], ["<b>⚖️ 合理公允身价</b>", "<b>15.64 元</b>", "<b>14.50 港元</b>", "公允基准价", "8.78%（港股 11.4%）", "0.98 倍 / 息 5.6%", "挤干财务公司、长滩亏本和境外税水分后的真身价，高过这里绝对不买新仓"], ["<b>📍 今天实时股价</b>", "<b>18.00 元</b>", "<b>17.61 港元</b>", "<b>A 贵 15% / 港贵 21%</b>", "<b>仅 7.50%</b>（港股 9.2%）", "1.13 倍 / 息 4.8%", "<b>⏳ 坚决空仓等回调！</b>现在买是在三季度暴利高点接盘，港股更是快摸到减仓线了！"], ["<b>🚨 高估止盈红线</b>", "<b>19.55 元以上</b>", "<b>18.13 港元以上</b>", "贵出 25% 以上", "6.85% 以下", "1.23 倍+ / 息 4.5%↓", "情绪过热果断收割：摸到 19.55 元（港股 18.13 港元）起分批卖，21.11 元以上清仓！"]]}};
+const TOPICS = DATA.topics || [];
+const ROLES = DATA.roles || {};
+const MESSAGES = DATA.messages || [];
+const CLASH_CARDS = DATA.clash_cards || [];
+const UNBLIND = DATA.unblind || null;
+const GLOSSARY = DATA.glossary || [];
+
+const COLOR_MAP = {
+  host: 'var(--accent-host)', bull: 'var(--accent-bull)',
+  bear: 'var(--accent-bear)', judge: 'var(--accent-judge)', gold: 'var(--accent-gold)'
+};
+
+let currentTopic = 'all';
+let currentRole = 'all';
+let currentMode = DATA.default_mode || 'plain';
+let isUnblinded = false;
+
+function getText(obj, proKey, plainKey) {
+  if (currentMode === 'plain' && obj && obj[plainKey]) return obj[plainKey];
+  return (obj && obj[proKey]) || '';
+}
+
+function linkifyTerms(htmlStr) {
+  if (!htmlStr || !GLOSSARY.length) return htmlStr;
+  // Highlight known abbreviations/keywords safely outside HTML tags using placeholder tokens
+  // so later glossary rules NEVER match inside an earlier rule's title="..." attribute!
+  const rules = [];
+  GLOSSARY.forEach(g => {
+    const keys = (g.match || [g.key]).filter(k => k && k.length >= 2);
+    keys.forEach(k => rules.push({ k, key: g.key, tip: g.term + '：' + g.plain }));
+  });
+  rules.sort((a, b) => b.k.length - a.k.length);
+  const parts = htmlStr.split(/(<[^>]+>)/g);
+  for (let i = 0; i < parts.length; i += 2) {
+    let seg = parts[i];
+    if (!seg) continue;
+    const replaced = new Set();
+    const tokens = [];
+    for (const r of rules) {
+      if (replaced.has(r.key)) continue;
+      const esc = r.k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(esc);
+      if (re.test(seg)) {
+        const safeTip = r.tip.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeKey = String(r.key).replace(/'/g, "\\'");
+        seg = seg.replace(re, (m) => {
+          const idx = tokens.length;
+          tokens.push(`<span class="term-link" title="${safeTip}" onclick="jumpToTerm('${safeKey}')">${m}</span>`);
+          return `\u0000T${idx}\u0000`;
+        });
+        replaced.add(r.key);
+      }
+    }
+    if (tokens.length) {
+      seg = seg.replace(/\u0000T(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
+    }
+    parts[i] = seg;
+  }
+  return parts.join('');
+}
+
+function renderModeUI() {
+  const bp = document.getElementById('btnModePlain');
+  const bpro = document.getElementById('btnModePro');
+  bp.className = 'mode-btn' + (currentMode === 'plain' ? ' active-plain' : '');
+  bpro.className = 'mode-btn' + (currentMode === 'pro' ? ' active-pro' : '');
+  const tip = document.getElementById('stageTip');
+  if (currentMode === 'plain') {
+    tip.innerHTML = `<span class="mode-pill-banner plain">🐣 当前：小白大白话版</span> 零生僻英文缩写，像听投资老友开会一样秒懂！想看精确公式可随时点顶部切 <b>🎓 专业硬核版</b>，点虚线词秒查右侧词典。`;
+  } else {
+    tip.innerHTML = `<span class="mode-pill-banner pro">🎓 当前：专业硬核版</span> 保留完整财报科目、附注页码与 DCF/EV 算式（所有缩写已注中文）。点击气泡顶部<b>「↩ 引用原话」</b>直跳定位，点击虚线词秒查右侧词典！`;
+  }
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  renderModeUI();
+  renderConvergence();
+  renderChat();
+  renderMatrix();
+}
+
+function renderRoster() {
+  const keys = Object.keys(ROLES);
+  const el = document.getElementById('rosterStrip');
+  el.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">群成员筛选：</span>`
+    + `<span class="member-chip ${currentRole==='all'?'selected':''}" data-role="all" onclick="filterRole('all')">👥 全部 (${keys.length})</span>`
+    + keys.map(k => {
+        const r = ROLES[k];
+        return `<span class="member-chip ${currentRole===k?'selected':''}" data-role="${k}" onclick="filterRole('${k}')"><i class="dot dot-${r.cls}"></i>${r.avatar} ${r.name} (${r.model})</span>`;
+      }).join('');
+}
+
+function renderConvergence() {
+  const el = document.getElementById('convList');
+  el.innerHTML = (DATA.convergence || []).map(item => {
+    const lbl = (currentMode === 'plain' && item.label_plain) ? item.label_plain : item.label;
+    const val = (currentMode === 'plain' && item.value_plain) ? item.value_plain : item.value;
+    return `<div class="conv-row"><span class="conv-label">${lbl}</span><span class="conv-val" style="color:${COLOR_MAP[item.color]||'var(--text-primary)'};">${val}</span></div>`;
+  }).join('');
+}
+
+function renderTopics() {
+  document.getElementById('topicList').innerHTML = TOPICS.map(t => {
+    const cnt = t.id === 'all' ? MESSAGES.length : MESSAGES.filter(m => m.topic === t.id).length;
+    return `<button class="topic-btn ${currentTopic===t.id?'active':''}" onclick="filterTopic('${t.id}')">
+      <span>${t.icon||''} ${t.name}</span>
+      <span style="display:flex;align-items:center;gap:4px;">
+        ${t.badge ? `<span class="topic-status">${t.badge}</span>` : ''}
+        <span class="topic-count">${cnt}</span>
+      </span>
+    </button>`;
+  }).join('');
+}
+
+function renderGlossary() {
+  const q = (document.getElementById('glossarySearch').value || '').trim().toLowerCase();
+  const list = GLOSSARY.filter(g =>
+    !q || (g.term + ' ' + g.key + ' ' + g.plain + ' ' + (g.usage||'')).toLowerCase().includes(q)
+  );
+  document.getElementById('glossaryList').innerHTML = list.map(g => `
+    <div class="g-card" id="term-${g.key}">
+      <div class="g-term">📘 ${g.term}</div>
+      <div class="g-plain">${g.plain}</div>
+      ${g.usage ? `<div class="g-usage">🎯 实战用法：${g.usage}</div>` : ''}
+    </div>
+  `).join('') || `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">未找到匹配术语</div>`;
+}
+
+function toggleGlossary() {
+  const layout = document.getElementById('mainLayout');
+  const side = document.getElementById('glossarySidebar');
+  if (window.innerWidth <= 1200) {
+    side.classList.toggle('drawer-open');
+  } else {
+    layout.classList.toggle('hide-glossary');
+  }
+}
+
+function jumpToTerm(key) {
+  const layout = document.getElementById('mainLayout');
+  const side = document.getElementById('glossarySidebar');
+  if (window.innerWidth <= 1200) {
+    side.classList.add('drawer-open');
+  } else {
+    layout.classList.remove('hide-glossary');
+  }
+  const search = document.getElementById('glossarySearch');
+  if (search && search.value) { search.value = ''; renderGlossary(); }
+  const card = document.getElementById('term-' + key);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash-term');
+    void card.offsetWidth;
+    card.classList.add('flash-term');
+    setTimeout(() => card.classList.remove('flash-term'), 2400);
+  }
+}
+
+function buildUnblindHTML() {
+  if (!UNBLIND) return '';
+  const statsArr = (currentMode === 'plain' && UNBLIND.stats_plain) ? UNBLIND.stats_plain : (UNBLIND.stats || []);
+  const statsHtml = statsArr.map(s =>
+    `<div class="stat-card"><div class="stat-k">${s.k}</div><div class="stat-v" style="color:${COLOR_MAP[s.color]||'var(--text-primary)'};">${s.v}</div></div>`
+  ).join('');
+  const hdrs = (currentMode === 'plain' && UNBLIND.grid_headers_plain) ? UNBLIND.grid_headers_plain : UNBLIND.grid_headers;
+  const rows = (currentMode === 'plain' && UNBLIND.grid_rows_plain) ? UNBLIND.grid_rows_plain : UNBLIND.grid_rows;
+  const tblHtml = (hdrs && rows)
+    ? `<table class="mini-table" style="margin-top:10px;"><thead><tr>${hdrs.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')
+      + `</tbody></table>` : '';
+  return `<div class="unblind-box">
+    <div class="unblind-sealed" id="unblindSealed" style="display:${isUnblinded?'none':'block'};">
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">${UNBLIND.sealed_title||'🔒 实时股价信封已封存'}</div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">${getText(UNBLIND, 'sealed_desc', 'sealed_desc_plain')}</div>
+      <button class="btn btn-gold" onclick="doUnblind()" style="padding:8px 18px;font-size:13.5px;">🔓 拆封现价 · 揭盲对照挂单网</button>
+    </div>
+    <div class="unblind-content ${isUnblinded?'open':''}" id="unblindContent">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:15px;color:var(--accent-gold);">${UNBLIND.header_title||''}</span>
+        ${UNBLIND.header_badge ? `<span class="act-tag act-concede">${UNBLIND.header_badge}</span>` : ''}
+      </div>
+      <div class="grid-cards">${statsHtml}</div>
+      ${tblHtml}
+    </div>
+  </div>`;
+}
+
+function renderChat() {
+  const container = document.getElementById('chatView');
+  const filtered = MESSAGES.filter(m =>
+    (currentTopic === 'all' || m.topic === currentTopic) &&
+    (currentRole === 'all' || m.role === currentRole)
+  );
+  document.getElementById('msgCounter').textContent = `当前显示 ${filtered.length} / ${MESSAGES.length} 条发言`;
+  let out = '', lastRound = '';
+  filtered.forEach(m => {
+    const rTitle = getText(m, 'round', 'round_plain');
+    if (rTitle && rTitle !== lastRound && currentTopic === 'all' && currentRole === 'all') {
+      out += `<div class="round-divider"><span class="round-pill">${rTitle}</span></div>`;
+      lastRound = rTitle;
+    }
+    const r = ROLES[m.role] || { name: m.role, model: '', avatar: '💬', cls: 'host', side: 'left' };
+    const tObj = TOPICS.find(t => t.id === m.topic);
+    let quoteHtml = '';
+    if (m.replyTo) {
+      const target = MESSAGES.find(x => x.id === m.replyTo);
+      if (target) {
+        const tr = ROLES[target.role] || { avatar: '', name: target.role };
+        const plain = getText(target, 'text', 'plain').replace(/<[^>]+>/g, '');
+        const snippet = plain.length > 56 ? plain.slice(0, 56) + '…' : plain;
+        quoteHtml = `<div class="quote-box" onclick="jumpToMsg('${target.id}')"><div class="quote-head"><span>↩ 回复 ${tr.avatar} ${tr.name} (${target.id})</span><span class="quote-jump">定位原话 ↗</span></div><div>${snippet}</div></div>`;
+      }
+    }
+    const tblObj = (currentMode === 'plain' && m.table_plain) ? m.table_plain : m.table;
+    let tableHtml = '';
+    if (tblObj) {
+      tableHtml = `<table class="mini-table"><thead><tr>${tblObj.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+        + tblObj.rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+    }
+    let citesHtml = '';
+    if ((m.cites && m.cites.length) || m.impact) {
+      const impText = m.impact ? getText(m.impact, 'text', 'plain') : '';
+      citesHtml = `<div class="cite-row">`
+        + (m.cites || []).map(c => `<span class="cite-chip">${c}</span>`).join('')
+        + (m.impact ? `<span class="impact-chip ${m.impact.pos?'pos':''}">${impText}</span>` : '')
+        + `</div>`;
+    }
+    const bodyHtml = linkifyTerms(getText(m, 'text', 'plain'));
+    out += `<div class="msg-row ${r.side==='right'?'side-right':''}" id="msg-${m.id}">
+      <div class="avatar av-${r.cls}">${r.avatar}</div>
+      <div class="msg-body-wrap">
+        <div class="msg-meta">
+          <span class="sender-name">${r.name}</span>
+          <span class="model-tag">${r.model}</span>
+          ${m.act ? `<span class="act-tag ${m.act.cls}">${m.act.text}</span>` : ''}
+          ${tObj ? `<span class="topic-tag-mini" onclick="filterTopic('${m.topic}')">${tObj.icon||''} ${tObj.name.split('·')[0].trim()}</span>` : ''}
+          <span class="msg-id">${m.id} · ${m.time||''}</span>
+        </div>
+        <div class="bubble bubble-${r.cls}" id="bubble-${m.id}">
+          ${quoteHtml}<div>${bodyHtml}</div>${tableHtml}${m.isUnblindBox?buildUnblindHTML():''}${citesHtml}
+        </div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = out || `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">当前筛选条件下暂无发言。</div>`;
+}
+
+function renderMatrix() {
+  const el = document.getElementById('matrixView');
+  const cards = (currentTopic === 'all' || !CLASH_CARDS.some(c => c.topic === currentTopic))
+    ? CLASH_CARDS : CLASH_CARDS.filter(c => c.topic === currentTopic);
+  el.innerHTML = cards.map(c => `<div class="clash-card">
+    <div class="clash-header">
+      <span class="clash-title">${getText(c, 'title', 'title_plain')}</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="act-tag act-verdict">${c.verdictBadge}</span>
+        <button class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="viewTopicInChat('${c.topic}')">💬 回群聊看原话</button>
+      </div>
+    </div>
+    <div class="clash-grid">
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-bear);">🐻 空头亮刺</div><div>${linkifyTerms(getText(c, 'bear', 'bear_plain'))}</div></div>
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-bull);">🐂 多头反杀/认领</div><div>${linkifyTerms(getText(c, 'bull', 'bull_plain'))}</div></div>
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-host);">🔄 核验补刀 / 撤回</div><div>${linkifyTerms(getText(c, 'rebuttal', 'rebuttal_plain'))}</div></div>
+    </div>
+    <div class="clash-verdict">${linkifyTerms(getText(c, 'judge', 'judge_plain'))}</div>
+  </div>`).join('');
+}
+
+function filterTopic(tid) { currentTopic = tid; renderTopics(); renderChat(); renderMatrix(); }
+function filterRole(role) { currentRole = role; renderRoster(); renderChat(); }
+function switchView(v) {
+  document.getElementById('btnChatView').classList.toggle('active', v === 'chat');
+  document.getElementById('btnMatrixView').classList.toggle('active', v === 'matrix');
+  document.getElementById('chatView').classList.toggle('hidden', v !== 'chat');
+  document.getElementById('matrixView').classList.toggle('active', v === 'matrix');
+}
+function viewTopicInChat(tid) { switchView('chat'); filterRole('all'); filterTopic(tid); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function jumpToMsg(id) {
+  let target = document.getElementById('msg-' + id);
+  if (!target) { currentTopic = 'all'; currentRole = 'all'; renderRoster(); renderTopics(); renderChat(); target = document.getElementById('msg-' + id); }
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const b = document.getElementById('bubble-' + id);
+    if (b) { b.classList.remove('flash-highlight'); void b.offsetWidth; b.classList.add('flash-highlight'); setTimeout(() => b.classList.remove('flash-highlight'), 2200); }
+  }
+}
+function doUnblind() { isUnblinded = true; const s = document.getElementById('unblindSealed'), c = document.getElementById('unblindContent'); if (s) s.style.display = 'none'; if (c) c.classList.add('open'); }
+function jumpAndUnblind() {
+  switchView('chat'); isUnblinded = true; currentTopic = 'all'; currentRole = 'all';
+  renderRoster(); renderTopics(); renderChat();
+  const ub = MESSAGES.find(m => m.isUnblindBox);
+  if (ub) setTimeout(() => jumpToMsg(ub.id), 60);
+}
+function toggleTheme() {
+  const h = document.documentElement, n = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  h.setAttribute('data-theme', n); document.getElementById('btnTheme').textContent = n === 'dark' ? '☀️ 浅色' : '🌙 深色';
+}
+
+renderModeUI(); renderRoster(); renderConvergence(); renderTopics(); renderGlossary(); renderChat(); renderMatrix();
+</script>
+</body>
+</html>
