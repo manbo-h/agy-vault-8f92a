@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agy-reports-v6';
+const CACHE_NAME = 'agy-reports-v7';
 self.addEventListener('install', event => { self.skipWaiting(); });
 self.addEventListener('activate', event => {
   event.waitUntil(
