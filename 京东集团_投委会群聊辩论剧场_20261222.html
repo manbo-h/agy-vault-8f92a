@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>💬 京东集团（09618.HK）投委会群聊辩论剧场</title>
+<style>
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2f7;
+    --bg-bubble-host: #eff6ff;
+    --bg-bubble-bull: #ecfdf5;
+    --bg-bubble-bear: #fff1f2;
+    --bg-bubble-judge: #faf5ff;
+    --border-subtle: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.20);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-host: #0284c7;
+    --accent-bull: #059669;
+    --accent-bear: #e11d48;
+    --accent-judge: #7c3aed;
+    --accent-gold: #d97706;
+    --quote-bg: rgba(15, 23, 42, 0.055);
+    --pill-bg: #e2e8f0;
+    --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --highlight-ring: #f59e0b;
+  }
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #1e293b;
+    --bg-card-hover: #273549;
+    --bg-bubble-host: #172554;
+    --bg-bubble-bull: #052e2b;
+    --bg-bubble-bear: #33131c;
+    --bg-bubble-judge: #251a3f;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.30);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-host: #38bdf8;
+    --accent-bull: #34d399;
+    --accent-bear: #fb7185;
+    --accent-judge: #c084fc;
+    --accent-gold: #fbbf24;
+    --quote-bg: rgba(15, 23, 42, 0.55);
+    --pill-bg: rgba(30, 41, 59, 0.85);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --highlight-ring: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-app); color: var(--text-primary);
+    line-height: 1.66; -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px); padding: 11px 18px; box-shadow: var(--shadow-lg);
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .group-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .group-title { font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(2, 132, 199, 0.14); color: var(--accent-host); border: 1px solid rgba(2, 132, 199, 0.30);
+  }
+  .group-sub { font-size: 12px; color: var(--text-secondary); }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  /* 双模式切换胶囊（核心亮点） */
+  .mode-switch {
+    display: inline-flex; padding: 3px; border-radius: 11px;
+    background: var(--bg-card); border: 1.5px solid var(--accent-host); gap: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-secondary);
+    padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mode-btn.active-plain { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.30); }
+  .mode-btn.active-pro { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.30); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+  .btn.active { background: var(--accent-host); color: #fff; border-color: var(--accent-host); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: transparent; }
+  .btn-gold:hover { filter: brightness(1.08); }
+
+  .roster-strip {
+    max-width: 1480px; margin: 8px auto 0;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding-top: 8px; border-top: 1px dashed var(--border-subtle);
+  }
+  .member-chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 10px;
+    border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+    color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+  }
+  .member-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .member-chip.selected { border-color: var(--accent-gold); color: var(--text-primary); box-shadow: 0 0 0 1px var(--accent-gold); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-host { background: var(--accent-host); } .dot-bull { background: var(--accent-bull); }
+  .dot-bear { background: var(--accent-bear); } .dot-judge { background: var(--accent-judge); }
+
+  /* 三栏自适应布局：左导航 + 中间群聊 + 右侧术语白话栏 */
+  .layout {
+    max-width: 1480px; margin: 16px auto 40px; padding: 0 16px;
+    display: grid; grid-template-columns: 255px minmax(0, 1fr) 290px; gap: 16px; align-items: start;
+  }
+  .layout.hide-glossary { grid-template-columns: 255px minmax(0, 1fr); }
+  .layout.hide-glossary .glossary-sidebar { display: none; }
+  @media (max-width: 1200px) {
+    .layout { grid-template-columns: 245px minmax(0, 1fr); }
+    .glossary-sidebar {
+      position: fixed !important; right: 16px; bottom: 16px; top: auto !important; z-index: 200;
+      width: min(360px, calc(100vw - 32px)); max-height: 70vh; box-shadow: 0 16px 48px rgba(0,0,0,0.32);
+      display: none;
+    }
+    .glossary-sidebar.drawer-open { display: flex !important; }
+  }
+  @media (max-width: 900px) {
+    .layout, .layout.hide-glossary { grid-template-columns: 1fr; }
+    .sidebar { position: static !important; }
+  }
+
+  .sidebar, .glossary-sidebar {
+    position: sticky; top: 118px; background: var(--bg-panel); border: 1px solid var(--border-subtle);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    max-height: calc(100vh - 134px); overflow-y: auto;
+  }
+  .side-title {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.03em; color: var(--text-muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .topic-list { display: flex; flex-direction: column; gap: 5px; }
+  .topic-btn {
+    text-align: left; width: 100%; border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+    padding: 7px 9px; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .topic-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topic-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+  .topic-btn.active { background: rgba(2, 132, 199, 0.12); color: var(--accent-host); border-color: rgba(2, 132, 199, 0.35); }
+  .topic-count { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--pill-bg); color: var(--text-secondary); font-weight: 700; }
+  .topic-status { font-size: 10.5px; white-space: nowrap; }
+  .convergence-box { background: var(--bg-card); border-radius: 11px; padding: 10px; border: 1px solid var(--border-subtle); font-size: 12px; }
+  .conv-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--border-subtle); gap: 6px; }
+  .conv-row:last-child { border-bottom: none; }
+  .conv-label { color: var(--text-secondary); font-size: 11.5px; }
+  .conv-val { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; font-size: 11.5px; }
+
+  /* 术语注解侧边栏样式 */
+  .glossary-search {
+    width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+    background: var(--bg-card); color: var(--text-primary); font-size: 12.5px; outline: none;
+  }
+  .glossary-search:focus { border-color: var(--accent-host); }
+  .glossary-list { display: flex; flex-direction: column; gap: 8px; }
+  .g-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+    padding: 9px 10px; font-size: 12px; transition: all 0.22s ease; cursor: pointer;
+  }
+  .g-card:hover { border-color: var(--accent-host); }
+  .g-card.flash-term { border-color: var(--accent-gold); box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.10); }
+  .g-term { font-weight: 800; font-size: 12.5px; color: var(--accent-host); margin-bottom: 3px; }
+  .g-plain { color: var(--text-primary); line-height: 1.55; }
+  .g-usage { margin-top: 4px; font-size: 11px; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 4px; }
+
+  /* 正文内联可点击术语胶囊 */
+  .term-link {
+    border-bottom: 1.5px dashed var(--accent-host); cursor: help; font-weight: 700;
+    color: inherit; padding: 0 1px; border-radius: 3px; transition: background 0.15s;
+  }
+  .term-link:hover { background: rgba(2, 132, 199, 0.14); }
+
+  .chat-stage { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px 18px 28px; min-height: 75vh; }
+  .stage-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 10px 13px; border-radius: 11px; margin-bottom: 16px;
+    background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 12.5px; color: var(--text-secondary);
+  }
+  .mode-pill-banner {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px;
+  }
+  .mode-pill-banner.plain { background: rgba(16, 185, 129, 0.15); color: #059669; }
+  .mode-pill-banner.pro { background: rgba(99, 102, 241, 0.15); color: #4f46e5; }
+  [data-theme="dark"] .mode-pill-banner.plain { color: #34d399; }
+  [data-theme="dark"] .mode-pill-banner.pro { color: #a5b4fc; }
+
+  .round-divider { display: flex; align-items: center; gap: 10px; margin: 22px 0 14px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+  .round-divider::before, .round-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+  .round-pill { padding: 3px 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-primary); }
+  .msg-row { display: flex; gap: 11px; margin-bottom: 14px; align-items: flex-start; scroll-margin-top: 140px; }
+  .msg-row.side-right { flex-direction: row-reverse; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; user-select: none; border: 1px solid var(--border-strong);
+  }
+  .av-host { background: rgba(56, 189, 248, 0.16); } .av-bull { background: rgba(52, 211, 153, 0.16); }
+  .av-bear { background: rgba(251, 113, 133, 0.16); } .av-judge { background: rgba(192, 132, 252, 0.16); }
+  .msg-body-wrap { max-width: 84%; min-width: 240px; display: flex; flex-direction: column; gap: 4px; }
+  @media (max-width: 680px) { .msg-body-wrap { max-width: 89%; } }
+  .msg-row.side-right .msg-body-wrap { align-items: flex-end; }
+  .msg-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-secondary); padding: 0 2px; }
+  .msg-row.side-right .msg-meta { flex-direction: row-reverse; }
+  .sender-name { font-weight: 800; color: var(--text-primary); }
+  .model-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted); }
+  .msg-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--text-muted); }
+  .act-tag { font-size: 10.5px; font-weight: 800; padding: 1.5px 7px; border-radius: 6px; }
+  .act-attack { background: rgba(244, 63, 94, 0.14); color: #be123c; border: 1px solid rgba(244, 63, 94, 0.30); }
+  .act-defend { background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(16, 185, 129, 0.30); }
+  .act-concede { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.30); }
+  .act-withdraw { background: rgba(2, 132, 199, 0.14); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.30); }
+  .act-verdict { background: rgba(124, 58, 237, 0.14); color: #6d28d9; border: 1px solid rgba(124, 58, 237, 0.32); }
+  .act-system { background: rgba(100, 116, 139, 0.14); color: var(--text-secondary); }
+  [data-theme="dark"] .act-attack { color: #fb7185; } [data-theme="dark"] .act-defend { color: #34d399; }
+  [data-theme="dark"] .act-concede { color: #fbbf24; } [data-theme="dark"] .act-withdraw { color: #38bdf8; }
+  [data-theme="dark"] .act-verdict { color: #d8b4fe; }
+  .bubble { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-subtle); font-size: 14px; width: 100%; transition: box-shadow 0.25s, border-color 0.25s; }
+  .bubble-host { background: var(--bg-bubble-host); border-color: rgba(2, 132, 199, 0.24); }
+  .bubble-bull { background: var(--bg-bubble-bull); border-color: rgba(5, 150, 105, 0.26); border-top-left-radius: 4px; }
+  .bubble-bear { background: var(--bg-bubble-bear); border-color: rgba(225, 29, 72, 0.24); border-top-right-radius: 4px; }
+  .bubble-judge { background: var(--bg-bubble-judge); border-color: rgba(124, 58, 237, 0.28); }
+  .bubble.flash-highlight { box-shadow: 0 0 0 3px var(--highlight-ring), 0 0 24px rgba(251, 191, 36, 0.35); border-color: var(--highlight-ring); }
+  .quote-box { background: var(--quote-bg); border-left: 3px solid var(--accent-gold); border-radius: 7px; padding: 6px 9px; margin-bottom: 8px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+  .quote-box:hover { filter: brightness(0.96); }
+  .quote-head { font-weight: 700; color: var(--text-primary); font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .quote-jump { font-size: 10.5px; color: var(--accent-host); font-weight: 600; }
+  .num { display: inline-block; padding: 0 5px; border-radius: 5px; background: rgba(217, 119, 6, 0.12); color: #b45309; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; }
+  [data-theme="dark"] .num { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+  .cite-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cite-chip { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--quote-bg); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-weight: 600; }
+  .impact-chip { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 800; background: rgba(244, 63, 94, 0.14); color: #be123c; }
+  .impact-chip.pos { background: rgba(16, 185, 129, 0.14); color: #047857; }
+  [data-theme="dark"] .impact-chip { color: #fb7185; } [data-theme="dark"] .impact-chip.pos { color: #34d399; }
+  .topic-tag-mini { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: rgba(2, 132, 199, 0.10); color: var(--accent-host); cursor: pointer; font-weight: 700; }
+  .mini-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; background: var(--quote-bg); border-radius: 8px; overflow: hidden; }
+  .mini-table th, .mini-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+  .mini-table th { color: var(--text-muted); font-weight: 700; font-size: 11px; }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .unblind-box { margin-top: 10px; border-radius: 12px; padding: 14px; border: 1.5px dashed var(--accent-gold); background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(56, 189, 248, 0.08)); }
+  .unblind-sealed { text-align: center; padding: 14px 10px; }
+  .unblind-content { display: none; } .unblind-content.open { display: block; animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 9px 10px; }
+  .stat-k { font-size: 11px; color: var(--text-muted); } .stat-v { font-size: 15.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .matrix-view { display: none; flex-direction: column; gap: 16px; } .matrix-view.active { display: flex; }
+  .chat-view.hidden { display: none; }
+  .clash-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; }
+  .clash-header { padding: 12px 16px; background: var(--quote-bg); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .clash-title { font-weight: 800; font-size: 14.5px; }
+  .clash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; }
+  @media (max-width: 820px) { .clash-grid { grid-template-columns: 1fr; } }
+  .clash-col { background: var(--bg-panel); border-radius: 10px; padding: 11px; border: 1px solid var(--border-subtle); font-size: 13px; }
+  .clash-col-head { font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+  .clash-verdict { margin: 0 14px 14px; padding: 10px 13px; border-radius: 10px; background: var(--bg-bubble-judge); border: 1px solid rgba(124, 58, 237, 0.30); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="group-title-wrap">
+      <div class="group-title">
+        <span>⚖️ 京东集团（09618.HK）投委会红蓝辩论群 (5)</span>
+        <span class="group-badge">2.2版 跨模型物理双盲 × Carbon 双线法医 v5.2 唯一终版</span>
+      </div>
+      <div class="group-sub">Gemini 4 Neon（多头）对比 Claude Opus 5.5（双重隔离空头）× Gemini 4 Carbon（主审裁判与双线法医）｜多空首轮盲定竟仅差 0.5 港元却一松一严完全错位 × 法医逐家穿透三家上市子公司中报、补扣 12 月刚启动的德国退市要约并纠偏京东物流口径 × 唯一锁死公允 138.82 港元，今日现价 103.90 港元正处二档黄金中下沿！</div>
+    </div>
+    <div class="top-actions">
+      <a href="./index.html" class="btn">← 书架</a>
+      <div class="mode-switch" title="一键切换大白话小白版与专业硬核版">
+        <button class="mode-btn" id="btnModePlain" onclick="switchMode('plain')">🐣 小白大白话</button>
+        <button class="mode-btn" id="btnModePro" onclick="switchMode('pro')">🎓 专业硬核版</button>
+      </div>
+      <button class="btn active" id="btnChatView" onclick="switchView('chat')">💬 群聊实景</button>
+      <button class="btn" id="btnMatrixView" onclick="switchView('matrix')">⚔️ 议题对质表</button>
+      <button class="btn btn-gold" onclick="jumpAndUnblind()">🔓 揭盲看现价</button>
+      <button class="btn" id="btnGlossary" onclick="toggleGlossary()">📖 术语词典</button>
+      <button class="btn" id="btnTheme" onclick="toggleTheme()">🌙 深色</button>
+    </div>
+  </div>
+  <div class="roster-strip" id="rosterStrip"></div>
+</header>
+
+<div class="layout" id="mainLayout">
+  <aside class="sidebar">
+    <div>
+      <div class="side-title">
+        <span>📌 按议题追踪（一一对应）</span>
+        <span style="font-weight:600;color:var(--accent-host);cursor:pointer;" onclick="filterTopic('all')">重置</span>
+      </div>
+      <div class="topic-list" id="topicList"></div>
+    </div>
+    <div class="convergence-box">
+      <div class="side-title" style="margin-bottom:8px;"><span>📊 盲定数字收敛轨迹</span></div>
+      <div id="convList"></div>
+    </div>
+  </aside>
+
+  <main class="chat-stage">
+    <div class="stage-banner">
+      <span id="stageTip"></span>
+      <span id="msgCounter" style="font-weight:700;color:var(--accent-host);"></span>
+    </div>
+    <div class="chat-view" id="chatView"></div>
+    <div class="matrix-view" id="matrixView"></div>
+  </main>
+
+  <aside class="glossary-sidebar" id="glossarySidebar">
+    <div class="side-title">
+      <span>📖 术语大白话小词典</span>
+      <span style="font-size:11px;cursor:pointer;color:var(--accent-host);" onclick="toggleGlossary()">收起 ✕</span>
+    </div>
+    <input class="glossary-search" id="glossarySearch" type="text" placeholder="🔍 搜缩写或中文（如 DCF、保理、OE）…" oninput="renderGlossary()">
+    <div class="glossary-list" id="glossaryList"></div>
+  </aside>
+</div>
+
+<script>
+const DATA = {"company": "京东集团", "code": "09618.HK", "date": "2026-12-22", "default_mode": "plain", "badge": "2.2版 跨模型物理双盲 × Carbon 双线法医 v5.2 唯一终版", "subtitle": "Gemini 4 Neon（多头）对比 Claude Opus 5.5（双重隔离空头）× Gemini 4 Carbon（主审裁判与双线法医）｜多空首轮盲定竟仅差 0.5 港元却一松一严完全错位 × 法医逐家穿透三家上市子公司中报、补扣 12 月刚启动的德国退市要约并纠偏京东物流口径 × 唯一锁死公允 138.82 港元，今日现价 103.90 港元正处二档黄金中下沿！", "roles": {"host": {"name": "投委会主席", "model": "宿主中枢", "avatar": "🎙️", "cls": "host", "side": "left"}, "bull": {"name": "多头猎手（林奇）", "model": "Gemini 4 Neon", "avatar": "🐂", "cls": "bull", "side": "left"}, "bear": {"name": "做空审计官", "model": "Claude Opus 5.5", "avatar": "🐻", "cls": "bear", "side": "right"}, "judge": {"name": "安全边际裁判（马克斯）", "model": "Gemini 4 Carbon", "avatar": "⚖️", "cls": "judge", "side": "left"}, "forensic": {"name": "法医对账官（Carbon）", "model": "Gemini 4 Carbon", "avatar": "🔬", "cls": "judge", "side": "left"}}, "convergence": [{"label": "空头第一轮 · 刺破“溢利其他项撑伞”与外卖黑洞，但长期投资给得偏宽（盲定 157.40 港元）", "label_plain": "空头开场亮冷刀：主业利润全被外卖吃光、全靠利息投资撑场面！但没拆清长期投资，首轮喊出 157.40 港元。", "value": "常态自由盈余 202.0 亿｜归母净现金 +1,366.0 亿｜主业 12.0 倍 → 盲定 157.40 港元", "value_plain": "正常赚 202 亿｜算多了闲钱 1,366 亿｜只给 12 倍 → 首轮估 157.40 港元", "color": "bear"}, {"label": "多头第一轮 · 零售国补压测创新高 + 660 亿回购托底，反手自挤现金水分（盲定 157.92 港元）", "label_plain": "多头亮王牌：家电大盘跌一成京东照样创毛利新高、两年分红回购 660 亿行业第一！反而主动挤掉现金水分，估 157.92 港元。", "value": "常态自由盈余 262.0 亿｜归母净现金 +271.0 亿｜主业 13.5 倍 → 盲定 157.92 港元", "value_plain": "正常赚 262 亿｜闲钱只认 271 亿｜给 13.5 倍 → 首轮估 157.92 港元", "color": "bull"}, {"label": "多头第二轮 · 坦诚认领外卖 200 亿常态战损，翻出原表拆穿 600 亿非上市联营股权（收敛至 153.88 港元）", "label_plain": "多头老实承认外卖一年真得亏 200 亿，反手翻出季报原表提醒空头：971 亿长期投资里 600 亿卖不掉，调到 153.88 港元！", "value": "常态自由盈余 241.0 亿｜归母净现金 +457.0 亿｜主业 13.5 倍 → 收敛至 153.88 港元", "value_plain": "正常赚 241 亿｜闲钱 457 亿｜主业 13.5 倍 → 下调至 153.88 港元", "color": "bull"}, {"label": "空头第二轮 · 采纳回购与 6-K 拆表，精准补刀健康/物流储备与 18.2% 真实税率（收敛至 146.60 港元）", "label_plain": "空头痛快采纳回购和拆表，顺手补刀物流现金算少了、真实税率高达 18.2%，双方盈利差距缩至 7.1% 完美收口！", "value": "常态自由盈余 225.0 亿｜归母净现金 +721.0 亿｜主业 12.5 倍 → 146.60 港元（盈利仅差 7.1%！）", "value_plain": "正常赚 225 亿｜闲钱 721 亿｜给 12.5 倍 → 146.60 港元，双方几乎对齐！", "color": "bear"}, {"label": "裁判第三轮 · 免开加时当庭落锤，二元定锚 226.67 亿盈余与 570.18 亿硬净现金（盲定 145.85 港元）", "label_plain": "裁判当庭一锤定音：外卖锁死年亏 200 亿、600 亿非上市股权先算 0 元、371 亿定期存款打 8 折，盲定 145.85 港元！", "value": "常态自由盈余 226.67 亿｜归母硬净现金 +570.18 亿｜主业 13.0 倍 → 盲定 145.85 港元", "value_plain": "正常赚 226.7 亿｜硬闲钱 570.2 亿｜给 13 倍 → 盲定 145.85 港元", "color": "judge"}, {"label": "法医终审 v5.2 · 补扣德国无条件退市要约 + 纠偏物流口径 + 锁 21 天底仓（唯一生效 138.82 港元；独立半盲 v5.2b 118.88 港元）", "label_plain": "法医翻遍港交所中报和德国公告：补扣 12 月刚启动的 24 亿德国退市尾款、挤掉物流 13 亿非标准口径水分、锁死 21 天保命底仓，最终钉死 138.82 港元！", "value": "常态 215.61 亿（达产 308.31 亿）｜硬净现金 +436.57 亿｜13.5 倍 → 公允 138.82 港元（二档 91.62—115.22 港元）", "value_plain": "正常实赚 215.6 亿｜硬闲钱 436.6 亿｜合理价 138.82 港元（115.22 以下建仓 / 91.62 以下破净重锤）", "color": "judge"}], "topics": [{"id": "all", "icon": "💬", "name": "全部发言", "badge": "16条"}, {"id": "cash_penetration", "icon": "💰", "name": "现金堡垒与欧洲尾款穿透", "badge": "436.6亿硬净现"}, {"id": "retail_delivery", "icon": "🛵", "name": "外卖烧钱黑洞与零售韧性", "badge": "年亏200亿硬锁"}, {"id": "capex_tax_mult", "icon": "🔧", "name": "物流口径纠偏与倍数博弈", "badge": "对标阿里16倍"}, {"id": "verdict", "icon": "⚖️", "name": "四版法医破案与港股揭盲", "badge": "现价处二档下沿"}], "glossary": [{"key": "三大上市子公司少数股东净现金穿透", "match": ["398.36", "京东健康", "京东物流", "京东工业", "51.75", "少数股东净现金"], "term": "三大港股上市子公司少数股东净现金逐家穿透（精确剥离 398.36 亿元）", "plain": "京东集团账上趴着超 2,000 亿现金，但其中京东健康、京东物流、京东工业都是单独上市的控股子公司，外面还有三成左右的小股东！母公司不能随便把子公司账上的钱划走给集团分红。同时集团合并表已经 100% 扣光了包含京东物流 51.75 亿银行借款在内的总负债，所以必须按每家子公司“现金减银行债”的净现金乘以小股东占比逐家剥离：健康 234.81 亿 + 物流 120.54 亿 + 工业 43.01 亿 = 398.36 亿，既不漏扣也不重复罚债！", "usage": "法医版 v5.2 与独立半盲版 v5.2b 误差不到 2.4 亿的招牌硬核穿透，彻底纠偏了粗拍 25% 误伤全资零售现金的偏差。"}, {"key": "德国CECONOMY交割与无条件退市要约", "match": ["CECONOMY", "退市要约", "120.21", "16.65亿欧元", "3.30亿欧元", "德国"], "term": "2026 年 11—12 月德国 CECONOMY 交割款与无条件退市要约（共 16.65 亿欧元 = 120.21 亿元）", "plain": "2026 年三季报刚出完，京东就在 11 月 12 日掏了 13.35 亿欧元买下德国线下家电卖场龙头 CECONOMY 59.8% 的股权；紧接着 12 月 15 日又对剩下的 14.8% 散户正式发出“无条件全现金退市要约”，再备 3.30 亿欧元。因为这笔花销发生在三季报之后，账面现金里还没扣掉！Swarm 辩论只扣了第一笔、漏掉了 12 月 15 日刚生效的第二笔，两位碳基法医官独立查公告全抓了出来，按 12 月汇率合扣 120.21 亿元，且把这家微利重资产卖场先按 0 元免费期权算！", "usage": "三季报期后刚性现金流出法医排雷的经典战例，直接防住 24 亿元现金虚胖。"}, {"key": "21天负营运资金底仓与浮存息零双算", "match": ["634.52", "21天", "12.69", "负营运资金", "底仓", "-21.5天"], "term": "21 天自营保命底仓（634.52 亿元）与活期浮存金息（+12.69 亿元）零双算闭环", "plain": "做自营电商，京东先收买家货款、隔两个月再给供应商结账，平时账上总押着上千亿“欠供应商的周转钱”。一旦遇上 618 或双十一集中结账备货，一个季度现金流就能哗哗流出近 200 亿！所以这 634.52 亿元（约 21 天营收）是绝对不能拿去分红的保命钱，必须从闲钱里扣掉。反过来，既然这 634.52 亿没算进你的自由闲钱里，它天天趴在银行活期户里赚的那点 2% 活期利息（一年 12.69 亿）就理应归到公司日常经营利润里，一分不漏、绝不双算！", "usage": "破解“分母算净现金、分子又算存款利息”这一互联网估值第一大陷阱。"}, {"key": "6-K非流动其他投资拆分", "match": ["971.32", "371.10", "600.22", "296.88", "京东科技", "联营股权"], "term": "971.32 亿非流动其他投资原表拆骨：371.10 亿长期定存与证券 vs 600.22 亿非上市联营股权", "plain": "在普通行情软件里，京东资产负债表上有一行含糊的“其他投资 971.32 亿元”。多头和法医官翻开美股三季报原表（Form 6-K）一看瞬间破案：这里面其实是两样完全不同的东西——371.10 亿元是银行大额长期定期存款和二级市场股票，变现快、法医按 8 折认 296.88 亿元；另外 600.22 亿元是没上市的联营公司股权（大头是京东科技），现在想卖也卖不掉，所以当下算硬闲钱时坚决按 0 元计，只留到未来达产重估时按 3 折当个厚厚的免费安全垫！", "usage": "一举纠偏了空头首轮把 600 亿非上市股权打 7 折当现金的宽容错误，也纠偏了流程 B 不拆表一刀切打 3 折的过严偏差。"}, {"key": "京东物流GAAP与Non-IFRS口径陷阱", "match": ["62.00", "65.09", "75亿", "Non-IFRS", "分部级", "股权激励"], "term": "京东物流标准会计利润（65.09 亿）vs 港股经调整利润（75 亿）口径纠偏", "plain": "京东集团总部的“未分配费用（-75 亿）”里，只扣了集团总部高管的股权激励，并没有扣京东物流自己给物流高管发的股票！Swarm 辩论里引用了京东物流港股公告里好看的“经调整利润 75 亿”（把发股票成本加回去了），结果一进一出平白漏扣了约 10 亿元的真发股成本。法医官查对美股标准会计分部原表发现，京东物流近一年真实标准利润只有 65.09 亿，果断回砍到 62.00 亿元，彻底挤干“经调整利润”的水分！", "usage": "本次 v5.2 法医对齐在分子端最精准的一记外科手术抓虫。"}, {"key": "经营租赁负债防双扣与PB铁底红线", "match": ["368.70", "租赁负债", "PB", "0.983", "0.88", "91.62"], "term": "368.70 亿仓库租赁负债不双扣 & 历史市净率铁底硬红线校验", "plain": "京东租了满中国的仓库和快递站，会计准则把未来几年的房租折现记成 368.70 亿元“租赁负债”。但因为我们算每年盈利时，已经把每年掏出去的百亿房租老老实实扣掉了，如果买公司时再把 368.70 亿房租总额当欠债再扣一遍，就是把同一笔房租罚两次，多空裁判一致同意绝不双扣！同时，京东近三年在市场最恐慌时最低跌到过 0.88 倍净资产（2026 年最低 1.01 倍），所以我们把一档抄底重锤线定在 91.62 港元（0.983 倍破净），稳稳卡在历史铁底红线之内！", "usage": "保证买点既不被双重悲观吓跑踏空，也不会在历史铁底上方买贵挨套。"}, {"key": "1P", "aliases": ["1P自营", "自营采销", "1P 重资产自营", "1P 全额记收入", "自营买断"], "cat": "行业产品", "plain": "第一方自营模式，好比大超市自己花钱进货囤在仓库再卖给顾客，商品全额算收入，品控和售后由平台亲自兜底。"}, {"key": "带电品类", "aliases": ["3C", "3C数码", "3C 数码", "带电自营", "带电周期"], "cat": "行业产品", "plain": "指手机电脑、数码配件及空调冰箱等各类插电消费电子与家电商品，客单价高、重正品保障和上门安装售后服务。"}, {"key": "GAAP", "aliases": ["GAAP 经营溢利", "GAAP 净利", "GAAP 净利润"], "cat": "财务会计", "plain": "美国通用会计准则，就像全球最严苛的法定记账尺子，要求把员工股权激励、商誉减值等所有费用原汁原味扣干净再算利润。"}, {"key": "Non-IFRS", "aliases": ["经调整净利润", "经调整净利", "Non-IFRS 经调整净利润"], "cat": "财务会计", "plain": "非国际财务报告准则口径，公司为了展示日常主业成色，常把股权激励和一次性资产减值加回利润里，容易显得赚得更多。"}, {"key": "自由现金流", "aliases": ["FCF", "自由现金流", "官方自由现金流"], "cat": "财务会计", "plain": "经营赚回来的真现金减去盖厂房、买设备等必要资本投入后，真正能自由装进股东口袋拿去分红、回购或还债的纯余钱。"}, {"key": "资本开支", "aliases": ["CapEx", "资本开支", "资本支出", "净资本开支", "净 CapEx"], "cat": "财务会计", "plain": "资本性支出，指公司花在买土地、盖仓库、购置机器人、服务器等能用好几年的重资产大件上的长期投资现金流出。"}, {"key": "维持性资本开支", "aliases": ["维持性 CapEx", "维持 CapEx", "防御性维持 CapEx", "扩张性 CapEx", "扩张性净 CapEx"], "cat": "财务会计", "plain": "为了维持现有生意不退化、给坏掉的设备和仓库做更新维护必须花的保底钱；超出保底用于拓新盘的叫扩张性CapEx。"}, {"key": "折旧摊销", "aliases": ["D&A", "折旧摊销", "折旧与摊销", "直线法折旧", "直线摊销", "会计直线折旧", "折旧及摊销"], "cat": "财务会计", "plain": "把花巨资买的楼房、设备按使用年限逐年平均记作损耗成本（常见按年均分的直线法），不掏新现金但会逐年拉低账面利润。"}, {"key": "有息负债", "aliases": ["有息债", "纯金融有息债", "显性有息负债", "净现金", "净债务", "纯金融净现金", "显性有息债", "金融有息债务"], "cat": "财务会计", "plain": "需要掏利息的银行贷款、债券和租赁债统称有息负债；手头真现金扣光全部有息负债后多出来的盈余叫净现金，不够还叫净债务。"}, {"key": "UE", "aliases": ["单位经济账", "单均 UE", "单元经济账"], "cat": "估值周期", "plain": "拆到最小一单或一家店算清赚赔的微观算术，比如送一单外卖收的佣金配送费减去骑手工资、社保和补贴，看每单究竟赚还是亏。"}, {"key": "TTM", "aliases": [], "cat": "估值周期", "plain": "滚动过去连续12个月合计数据，用来拉平电商大促旺季和淡季的剧烈波动，比看单个季度的财报更能真实反映公司当下年化实力。"}, {"key": "REITs", "aliases": ["公募 REITs", "公募 REIT", "机构间 REITs", "扩募", "首次扩募", "出表", "证券化出表"], "cat": "估值周期", "plain": "不动产投资信托基金，把成熟的仓库高速装进公开基金卖给股民收租金，企业借此把重资产剥离报表回笼现金叫出表，后续再装新楼叫扩募。"}, {"key": "注销式回购", "aliases": ["回购注销", "法定注销减资"], "cat": "贸易政策", "plain": "公司拿真金白银在股市买回自家股票后直接销毁注销、永久减少总股数，就像把蛋糕切分人数变少，剩下每位股东分到的利润自动变厚。"}, {"key": "国补", "aliases": ["以旧换新", "家电国补"], "cat": "贸易政策", "plain": "国家财政真金白银掏钱补贴消费者淘汰旧家电和旧手机买新品的促消费政策，能短期猛拉零售销量，但也容易透支未来换机需求。"}, {"key": "US GAAP", "aliases": ["GAAP"], "cat": "财务会计", "plain": "美国公认会计准则，是在美股上市企业必须严格遵守的官方记账规矩，要求把研发、股权激励和投资波动等全部老实记进主表。"}, {"key": "IFRS", "aliases": [], "cat": "财务会计", "plain": "国际财务报告准则，是港股与欧洲上市公司普遍采用的全球记账标准，在研发资本化和信用减值等细节上与美国准则略有差异。"}, {"key": "Form 6-K", "aliases": ["6-K"], "cat": "财务会计", "plain": "在美股上市的外国公司向监管机构提交的临时及季度官方公告表格，用来发布季报业绩、重大并购或股权变动等一手法定文件。"}, {"key": "合同负债", "aliases": [], "cat": "财务会计", "plain": "客户或经销商提前打给公司的定金和预付货款，在东西还没发出去之前先记成欠客户的债，发货后就变成收入，常称业绩蓄水池。"}, {"key": "浮存金", "aliases": ["营运资金浮存金", "Working Capital Float"], "cat": "财务会计", "plain": "像保险公司提前收的保费或饭店卖的储值卡一样，暂时趴在公司账上能生利息、但归根结底迟早要还给供应商或用户的无息沉淀资金。"}, {"key": "经营溢利", "aliases": ["EBIT"], "cat": "财务会计", "plain": "息税前经营利润，指公司纯靠卖货和主营业务赚到的钱，还没算上银行利息、交税以及炒股投资盈亏，最能直接看清主业赚不赚钱。"}, {"key": "公允价值", "aliases": ["公允价值变动"], "cat": "财务会计", "plain": "按当下公开市场交易价估算资产值多少钱；公司手里的股票涨了，即便没卖掉也会按市价重估记成账面浮盈，行情一跌又会吐回去。"}, {"key": "溢利其他项目", "aliases": ["Others, net"], "cat": "财务会计", "plain": "利润表主业经营利润下方的大杂烩科目，通常打包塞进政府补助、理财利息、参股公司分红以及股票投资公允价值波动等非主业损益。"}, {"key": "拆骨估值", "aliases": ["SOTP"], "cat": "估值周期", "plain": "分部加总估值法，把业务庞杂的集团拆成零售、物流、健康和现金等一块块独立积木，各自按行业公允倍数算清值多少钱后再加总估价。"}, {"key": "净资产收益率", "aliases": ["ROE", "归母 ROE"], "cat": "估值周期", "plain": "净资产收益率，用一年赚的净利润除以股东投入的净资产，衡量股东本钱生钱的效率；数值越高说明这门生意的复利赚钱能力越强。"}, {"key": "每股净资产", "aliases": ["BVPS", "归母净资产"], "cat": "估值周期", "plain": "每股净资产，指归属于母公司股东的总净资产除以总股本，相当于把公司账面资产还清所有欠债后，平均每一股能分到的账面家底。"}, {"key": "有效税率", "aliases": [], "cat": "贸易政策", "plain": "公司实际交纳的所得税费用除以税前利润得出的真实综合税负比例，往往受高新减免、海外亏损抵税和跨境分红税影响而偏离法定名义税率。"}, {"key": "steady_oe", "term": "常态自由盈余（steady_oe / OE）", "plain": "扣掉每年修机器、换旧设备的必要花销后，这家公司正常年份「真正能装进股东口袋的纯现金利润」。就像开饭店，营业额扣掉房租水电食材和换新灶台的钱，年底能随便提现分红的那笔钱。", "usage": "买方估值最核心的分子，比账面净利润更真实，不怕会计做账粉饰。"}, {"key": "full_oe", "term": "达产自由盈余（full_oe）", "plain": "公司手里正在盖的新工厂、新产线全部建好并正常运转后，未来每年能装进股东口袋的纯现金利润。", "usage": "用来衡量公司未来 2–3 年扩产落地后的成长弹性，但必须同步扣除建厂还要花的钱（防白嫖）。"}, {"key": "ev_delta", "term": "净现金调整额（ev_delta）与真实企业价值（True EV）", "plain": "买下一整家公司的真实净成本 = 股票总市值 + 欠别人的真债 - 账上闲置可随便花的现金。如果账上闲钱比欠债多（净现金），ev_delta 就是负数，相当于你买房子发现屋里保险柜自带一箱现金，实际买价更便宜。", "usage": "估值核心分母；反向保理、少数股东份额、受限保证金全在这儿挤干水分。"}, {"key": "OCF", "term": "经营现金流（OCF）", "plain": "公司靠卖产品真正收进银行卡的现金，减去买原料发工资付出去的现金。利润表可能只是“打了白条”，经营现金流才是真金白银进账。", "usage": "检验利润含金量的照妖镜；若单季骤降要查是客户欠账（真恶化）还是主动给供应商提前结账（假警报）。"}, {"key": "FCF", "term": "自由现金流（FCF）", "plain": "经营赚进来的现金（OCF），再扣掉盖新厂、买新设备花的钱（CapEx）之后还剩的余钱。正数说明自己养活自己还有结余，负数说明还在烧钱或借钱扩张。", "usage": "判断企业是“印钞机”还是“吞金兽”的硬标准。"}, {"key": "CapEx", "term": "资本开支（CapEx）", "plain": "公司盖厂房、买生产线、买矿权这类大件固定资产花的钱。分为「维持性 CapEx」（给老产线修修补补保饭碗）和「扩张性 CapEx」（盖新厂抢增量）。", "usage": "算常态盈余必须扣维持性开支；算未来达产利润必须把剩余扩张开支从现金里扣干净。"}, {"key": "DCF", "term": "未来现金流折现估值（DCF）", "plain": "把公司未来十几年每年能赚到的真现金，按你要求的年化回报率（比如 9%）折算成今天的钱加总，算出这家公司“理论上今天值多少钱”。", "usage": "价值投资的锚定器；两阶段 DCF 会把前 3–4 年扩产爬坡期和后面的平稳永续期分开精算。"}, {"key": "RONIC", "term": "新投入资本回报率（RONIC）与再投资扣减（1 - g/RONIC）", "plain": "公司想让利润以后每年继续长 3%（g），就得每年从利润里留一部分钱继续买设备建新线，不能 100% 全分红！如果新砸 100 块每年能多赚 30 块（RONIC=30%），想每年多赚 3%，就得扣掉 3%÷30%=10% 的利润拿去再投资。", "usage": "防止估值拍高：如果忘了扣 (1 - g/RONIC)，就等于幻想公司“一分钱不投、利润凭空永续增长”。"}, {"key": "Ke", "term": "股东要求年化回报率（Ke）", "plain": "买这家公司股票，你心里要求的最低年化复合收益门槛（通常在无风险国债利率 1.6%–1.9% 上加 7% 左右风险补偿，定在 9% 左右）。", "usage": "门槛定得越高，算出来的公允股价就越保守、安全垫越厚。"}, {"key": "NPV", "term": "净现值（NPV）", "plain": "一个扩产项目未来所有赚回来的钱折算到今天，减去你要掏出去的建厂成本。NPV 大于 0 说明扩产是在给股东创造超额财富，不能当零价值忽略。", "usage": "检验高回报扩产项目（如 764 GWh 新产线）究竟值不值钱。"}, {"key": "反向保理", "term": "反向保理 / 融单（供应链金融类债）", "plain": "公司欠供应商货款先不直接付，开一张“无条件必须兑付的欠条”，供应商拿去银行提前变现拿走现金。到期时公司必须铁打不动还钱给银行，本质上就是披着应付账款外衣的“变相短期银行贷款”。", "usage": "做空法医必查科目！必须从账上净现金里扣掉，才不会把借来的钱误当成自家闲钱。"}, {"key": "少数股东权益", "term": "少数股东权益 / 归母口径", "plain": "上市公司旗下有些合资子公司不是 100% 独资（比如自己占 92%，合作伙伴占 8%）。报表合并时把 100% 的利润和现金都加进来了，但真正属于咱们买股票的小股东的只是「归母（归属母公司）」那 92%。", "usage": "分子算利润用了归母口径，分母算净现金也只能扣合作伙伴占现金的那 8%，不能胡乱全扣。"}, {"key": "质保预计负债", "term": "售后质保预计负债", "plain": "卖出去的电池承诺保修 8 年，公司提前每年从营业成本里计提一笔“保修准备金”存在账上。因为利润里已经每年扣过这笔钱了，只要公司正常持续卖货，这笔池子就不会一次性掏空。", "usage": "严守“绝不双扣”铁律：利润里已经每年扣过，就不能再当银行欠债在市值里重扣一遍。"}, {"key": "PE_PB", "term": "市盈率（PE）与市净率（PB）", "plain": "市盈率 PE = 买下公司要花几年净利润回本（如 11.6 倍就是约 11 年半回本）；市净率 PB = 股价是每股净资产（账面家底）的几倍。", "usage": "快速对比历史极值位置（比如对比 2024 年熊市大底），防止在周期底部过度恐慌。"}, {"key": "物理双盲", "term": "物理双盲定价（0 现价隔离）", "plain": "辩论和裁判定价期间，把今天股票实时价格彻底封在信封里，不让多头、空头、裁判偷看！逼着大家纯按公司一年赚多少钱、账上有多少净现金算出真实底价，最后由主持人拆信封对照今天现价。", "usage": "彻底杜绝人脑看到现价后“故意把买点压到现价下面一点装稳健”的心理锚定偏见。"}], "messages": [{"id": "M1", "role": "host", "topic": "all", "round": "开场封箱 · 京东集团物理双盲跨模型投委会正式开庭（零现价 · 零市值 · 零初审锚）", "round_plain": "开场封箱 · 京东蒙眼投委会开吵！三大顶级模型全部蒙住股价，只看官方财报硬刚！", "time": "20:26", "act": {"text": "🔒 双盲封箱完成 · 总股本 28.18 亿股 · 汇率 0.8556 · 对标金标美团 15.5 倍 / 阿里 16.0 倍", "cls": "act-host"}, "text": "<b>欢迎来到「京东集团-SW（09618.HK）」跨模型物理双盲投委会辩论！</b>本次激活满血 <b>Tier 0 黄金铁三角</b>：多头 <b>Gemini 4 Neon</b>、双重物理隔离空头 <b>Claude Opus 5.5</b>（禁读一切多头研报）、裁判 <b>Gemini 4 Carbon</b>。三席全程 <b>0 现价、0 总市值、0 流程 B 初审锚</b>，统一采用 2026 年三季报法定口径：总股本 <b>28.18295 亿股</b>、归母每股净资产 <b>79.78 元人民币（折合 93.24 港元）</b>、统一折算汇率 <b>1 港元 = 0.8556 人民币</b>、近三年真实最低市净率 <b>0.88 倍</b>（近两年 <b>1.01 倍</b>），并锚定同赛道双认证金标 <b>美团（无杠杆 15.5 倍）</b> 与 <b>阿里巴巴（无杠杆 16.0 倍）</b>。请多空双剑客亮剑！", "plain": "<b>欢迎围观「京东集团」蒙眼投委会大辩论！</b>我们把今天的港股股价和市值全锁进了黑箱，请三大顶级模型背靠背算总账！统一尺子：总股本 <b>28.18 亿股</b>、每股净资产折合 <b>93.24 港元</b>，并把隔壁刚审完的金标老对手 <b>美团（15.5 倍）</b> 和 <b>阿里（16 倍）</b> 摆在桌上当标尺。到底京东是真便宜的现金牛，还是掉进外卖坑里的重资产苦生意？请双方亮牌！", "cites": ["法定基线 2026 年三季报 · 股本 28.18295 亿股 · 汇率 1 港元 = 0.8556 人民币", "金标参照：美团-W（15.5 倍）｜阿里巴巴（16.0 倍）；近三年最低市净率 0.88 倍 / 近两年 1.01 倍"]}, {"id": "M2", "role": "bear", "topic": "retail_delivery", "round": "空头第一轮（毒刺一）· 利润八成靠非经营项撑伞，外卖一年狂烧 446 亿吃干主业", "round_plain": "空头第一刀：利润八成靠利息投资撑场面！外卖和跨界业务近一年烧掉 446 亿，把零售利润吃干抹净！", "time": "20:29", "replyTo": "M1", "act": {"text": "🗡️ 毒刺一：非经营项占税前利润 81%，新业务年化仍亏 386 亿", "cls": "act-bear"}, "text": "先捅穿账面盈利泡沫！查近 12 个月官方原表，京东税前利润 <b>253.6 亿元</b>里，利息、投资收益等“溢利其他项目”竟占 <b>205.9 亿元（81%）</b>，2025 全年该比例更是高达 <b>100%</b>！剥掉这层遮羞布，主业几乎被跨界外卖吃光：新业务连续四季狂亏 <b>148.0 → 103.5 → 98.5 → 96.4 亿元</b>（近一年合计烧掉 <b>446.5 亿元</b>，当前仍年化亏 <b>386 亿元</b>），直接拖垮 2026 年三季度单季自由现金流（FCF）砸至 <b>-239 亿元</b>！即便我大度假设未来新业务亏损腰斩至常态 <b>-200 亿元</b>、核心主业（已扣股权激励费用）按 <b>523.1 亿元</b> 算，再扣超额维持性资本开支 <b>20 亿元</b>、20% 税率与 <b>40 亿元</b>少数股东损益，常态归母自由盈余（steady_oe）仅 <b>202 亿元</b>！请多头拿出外卖单均模型（UE）硬证据，否则别谈扭亏！", "plain": "我先揭老底！大家看着京东还能赚两百来亿，翻开财报一扒吓一跳：近一年税前利润里 <b>81% 都是利息和炒股投资收益</b>，去年干脆 100% 全靠这个撑着！主业赚的钱全被外卖和新业务烧光了——过去四个季度连烧 <b>446.5 亿</b>，现在一个季度还要亏 <b>96.4 亿</b>，把三季度现金流直接砸成 <b>负 239 亿</b>！我就算给足面子、假设以后外卖亏损腰斩到一年亏 <b>200 亿</b>，扣完税和小股东份额，正常一年也就真赚 <b>202 亿</b>！请多头拿证据告诉我：外卖到底什么时候才能止血？", "cites": ["新业务近四季亏损：148.0 → 103.5 → 98.5 → 96.4 亿元（近 12 个月合计 446.5 亿）", "近 12 个月税前利润 253.6 亿中溢利其他项占 205.9 亿（81%）；单季自由现金流 -239 亿"]}, {"id": "M3", "role": "bear", "topic": "cash_penetration", "round": "空头第一轮（毒刺二与三）· 子公司现金归属、资本配置折价 12 倍 → 首轮盲定 157.40 港元", "round_plain": "空头第二、三刀：京东健康和物流的钱不全是你的！到处烧钱只配给 12 倍，首轮估 157.40 港元！", "time": "20:29", "replyTo": "M2", "act": {"text": "🗡️ 毒刺二与三：归母净现金 1,366 亿 × 资本配置打 75 折给 12 倍 → 157.40 港元", "cls": "act-bear"}, "text": "再看现金与估值天花板：合并非受限现金 <b>826 亿</b> + 短期投资 <b>1,219 亿</b> + 长期投资 <b>971 亿 × 70%</b>，减去全口径有息负债 <b>737 亿</b>、京东健康（资金储备 <b>715 亿 × 32.5%</b>）与京东物流（<b>382 亿 × 36.5%</b>）少数股东现金 <b>372 亿</b>，再减零售营运底仓 <b>250 亿</b>（经营租赁负债 <b>369 亿</b>租金已在成本中实扣，不双扣），归母净现金 <b>+1,366 亿元</b>。但资本配置必须重罚：2025 年外卖烧掉 <b>466 亿</b>（归母净利的 2.4 倍）、存货同比猛增 <b>+15%</b> 而营收仅增 <b>+3.5%</b>、近一年净资产收益率跌至 <b>7.1%</b>！我比阿里 16 倍直接打七五折给 <b>12.0 倍</b>，首轮盲定公允 <b>157.40 港元</b>（二档 ≤122.80 / 一档 ≤107.00 港元）。", "plain": "再算家底和倍数：账上现金、理财加长期投资打七折，扣掉银行债、京东健康和物流小股东那份 <b>372 亿</b>，再留 <b>250 亿</b>开店周转钱（仓库房租账面债不重复扣），我算它手里有 <b>1,366 亿</b>闲钱。但管理层太爱乱花钱了——去年烧 466 亿打外卖、仓库存货暴增 15% 却几乎没怎么多卖货！所以我比阿里 16 倍直接砍掉四分之一，只给 <b>12 倍</b>，首轮盲定合理价 <b>157.40 港元</b>（122.8 港元以下考虑买）。", "cites": ["京东健康资金储备 715 亿 / 京东物流 382 亿；合并有息金融债 736.67 亿", "存货 1,161.66 亿同比 +15.0% vs 营收同比 +3.5%；12 倍下盲定 157.40 港元"]}, {"id": "M4", "role": "bull", "topic": "retail_delivery", "round": "多头第一轮（支柱一）· 国补退坡压测逆势创 20% 毛利新高，主业绝非衰退股", "round_plain": "多头开火一：家电大盘跌一成，京东带电才微降 0.7%！零售毛利率破 20% 创历史新高，这叫超级护城河！", "time": "20:30", "replyTo": "M1", "act": {"text": "🛡️ 看多支柱一：零售前三季经营利润 436 亿奔 540 亿，毛利率破 20%", "cls": "act-bull"}, "text": "京东根本不是基本盘崩坏的衰退股，而是<b>“主业创历史盈利新高、却被一年外卖战损掩盖的超级自营现金牛”</b>！大家最怕的“家电国补退坡”在 2026 年三季度已经实测通关：同期国内家电大盘下滑约 <b>-10%</b>（格力合同负债近乎腰斩），但京东带电品类仅微降 <b>-0.7%</b>，日百劲增 <b>+8.1%</b>、广告服务增长 <b>+9.6%</b>，高毛利服务占比升至 <b>24.7%</b> 历史新高！<b>京东零售前三季经营利润高达 436 亿元</b>（三季度零售毛利率首破 <b>20%</b>、利润率稳守 <b>5.8%</b>），全年直奔 <b>540 亿元</b>；集团前三季整体经营溢利已同比强势反弹 <b>+56.7%</b> 至 <b>135.1 亿元</b>，销售费用率由 7.20% 大幅回落至 5.02%！", "plain": "千万别被表面利润吓傻了！京东不是主业不行了，而是<b>“核心电商正赚着历史最高利润，只是被一年外卖战损盖住了”</b>！今年家电国补退坡、大盘跌了约一成，京东带电产品居然稳如泰山只微降 0.7%，日用百货还大涨 8.1%、广告费涨近一成！<b>京东零售前九个月狂赚 436 亿经营利润</b>，三季度毛利率冲破 20% 创历史新高，集团三季度整体经营利润也已经同比大弹 57%！", "cites": ["京东零售 2026 前三季经营利润 436 亿元（一至三季利润率 5.6% / 4.6% / 5.8%）", "集团前三季经营溢利 135.08 亿（同比 +56.7%）；销售费率从 7.20% 降至 5.02%"]}, {"id": "M5", "role": "bull", "topic": "cash_penetration", "round": "多头第一轮（支柱二与三）· 660 亿真金白银回馈四强第一 + 自挤现金水分盲定 157.92 港元", "round_plain": "多头出牌二：两年分红注销回购 660 亿全行业第一！现金我比空头算得还严，只认 271 亿闲钱，估 157.92 港元！", "time": "20:30", "replyTo": "M4", "act": {"text": "💎 股东回报四强第一（659.8 亿全注销）+ 严挤净现金 271 亿 → 盲定 157.92 港元", "cls": "act-bull"}, "text": "股东回报纪律上京东是电商四强断层第一：2024—2025 两年合计派息 <b>186.4 亿</b> + <b>全注销式回购 473.4 亿</b> = <b>659.8 亿元</b>（占两年归母净利 <b>108%</b>），上市以来累计回馈达母公司股权融资的 <b>1.97 倍</b>（完胜拼多多 0 倍、美团 0.26 倍），且 2025 年股权激励费用占收比仅 <b>0.36%</b> 全行业最克制！现金端我甚至比空头严得多：我把 <b>971 亿</b>非流动投资暂按 0 元安全垫，扣全口径金融债 <b>736.7 亿</b>、三家上市子公司少数股东净现金 <b>385 亿</b>、18 天营运底仓 <b>550 亿</b>及 11 月交割德国 CECONOMY 现金 <b>102 亿</b>，归母净现金只认 <b>+271 亿</b>；盈利侧按零售 530 + 物流 75 − 总部 75 − 新业务 180 + 底仓活期息 11（税率 16.5%）算得常态盈余 <b>262 亿</b>，对标金标主动折让至 <b>13.5 倍</b>，盲定公允 <b>157.92 港元</b>！", "plain": "说管理层对股东不好绝对冤枉！过去两年京东真金白银派息 <b>186 亿</b>、注销式回购 <b>473 亿</b>，一共往股东兜里塞了 <b>660 亿</b>（比两年赚的净利润还多），回报大方程度稳居电商四强第一！而且我算闲钱一点没注水：971 亿长期投资我直接当 0 元、留足 550 亿开店周转钱、再扣掉 11 月买德国卖场花的 102 亿，只认 <b>271 亿</b>闲钱；主业正常赚 <b>262 亿</b>给 13.5 倍，首轮算出 <b>157.92 港元</b>——居然和空头只差 5 毛钱！", "cites": ["2024—2025 累计回购 473.42 亿 + 派息 186.42 亿 = 659.84 亿（融资回报比 1.97 倍）", "多头首轮坐标：常态自由盈余 262 亿｜归母净现金 271 亿｜13.5 倍 → 157.92 港元"]}, {"id": "M6", "role": "bull", "topic": "retail_delivery", "round": "多头第二轮（坦诚认领）· 认领外卖 200 亿常态战损与存货促销缓冲", "round_plain": "多头老实认账：外卖骑手社保刚性硬成本压不下去，我认领一年亏 200 亿，零售利润也下调留出清库缓冲！", "time": "20:32", "replyTo": "M2", "act": {"text": "🩸 坦诚认领硬伤：新业务常态损下修至 -200 亿，核心主业下修至 525 亿", "cls": "act-bull"}, "text": "背靠背盲定竟只差 0.5 港元，其实是“你分母太松、我分子略乐观”的错位！先坦诚认领空头打中的两处真伤：第一，<b>认领外卖单均模型硬伤</b>——日均 <b>550 万单</b>背负 <b>15 万</b>全职骑手 <b>36 亿元/年</b>刚性五险一金（单均 1.79 元），三季度估算每单仍亏 <b>-6.4 元</b>，即便补贴压到 1 元也无法自造血，且三季度欧洲建网+京喜等非外卖亏损已扩至单季 34—39 亿，我同意将新业务常态亏损由 -180 亿<b>下修至 -200 亿元</b>（与空头对齐）；第二，<b>认领三季度存货 1,161.7 亿（+15%）清库黄灯</b>，将核心主业经营利润下调至 <b>525 亿元</b>预留促销缓冲。", "plain": "咱们首轮价钱看着一样，其实账本完全错位！空头扎中我的两处我痛快认账：第一，外卖真靠自己赚不了钱——15 万全职骑手每年光五险一金就刚性花掉 <b>36 亿</b>，三季度算下来送一单亏 6 块多，加上欧洲开仓和京喜也在烧钱，我认栽把新业务正常亏损拉严到 <b>一年亏 200 亿</b>！第二，三季度仓库存货确实偏高，我也主动把零售利润往下压一点，给打折清库留出缓冲！", "cites": ["15 万全职骑手刚性社保约 36 亿/年；非外卖新业务单季亏损扩至 34—39 亿", "存货周转拉长至 41.2 天；多头主动对齐新业务 -200 亿与主业 525 亿"]}, {"id": "M7", "role": "bull", "topic": "cash_penetration", "round": "多头第二轮（硬据反杀）· 翻出 6-K 原表拆穿 600 亿非上市股权，纠偏空头三处净现金漏扣", "round_plain": "多头反手打脸空头现金账：你给 971 亿长期投资全打七折太宽了！里面 600 亿是卖不掉的非上市股权，还漏扣了工业和德国收购！", "time": "20:32", "replyTo": "M3", "act": {"text": "🛡️ 原表反杀：拆清 600.22 亿联营股权 vs 371.10 亿定存证券，多头净现金修正至 457 亿", "cls": "act-bull"}, "text": "但空头你的现金分母（+1,366 亿）严重偏松，有三处硬伤必须纠偏！第一，查 <b>2026 年三季报美股原表（Form 6-K）</b>，<b>971.32 亿</b>“其他投资”里足足 <b>600.22 亿是无流动性的未上市联营股权（如京东科技）</b>，只有 <b>371.10 亿</b>是有价证券及长期定期存款，你拿 971 亿全打七折当现钱太离谱！第二，你漏扣了<b>京东工业少数股东现金 40.7 亿</b>与<b>11 月刚交割的德国 CECONOMY 现金 102 亿</b>，且只留 250 亿营运底仓根本扛不住 618/双十一结账波峰！第三，关于利息防双算：我已将 206 亿非经营项全归零，只认被踢出闲钱的 <b>550 亿营运底仓 2% 活期息（+11 亿）</b>，绝无双算。我将 371.1 亿定存证券按五折计入，修正为常态盈余 <b>241 亿</b>、净现金 <b>457 亿</b>、公允 <b>153.88 港元</b>！", "plain": "轮到我抓空头现行了——你算出来的 1,366 亿闲钱水分大得离谱！我翻开三季报原表一看，那 971 亿长期投资里 <b>600 亿是没上市的股权（像京东科技）</b>，想变现根本卖不掉，只有 <b>371 亿</b>才是定期存款和股票！你不但把卖不掉的股权当七折现钱，还忘了扣京东工业小股东的 41 亿和 11 月刚花出去买德国卖场的 102 亿，留 250 亿周转底仓也太单薄！我把这几笔全补严，重新算完收口到 <b>153.88 港元</b>！", "cites": ["2026Q3 Form 6-K：联营股权 600.22 亿 vs 有价证券及长期定存 371.10 亿", "多头第二轮修正：常态盈余 241 亿｜净现金 457 亿｜公允 153.88 港元"]}, {"id": "M8", "role": "bear", "topic": "cash_penetration", "round": "空头第二轮（爽快认账）· 核实 660 亿回购与 6-K 拆表，采纳 550 亿底仓与德国收购扣款", "round_plain": "空头痛快认账：660 亿回购我核对过了属实！底仓、德国收购和长期投资拆表我全采纳，倍数上调到 12.5 倍！", "time": "20:32", "replyTo": "M7", "act": {"text": "✅ 撤回一半折价：采纳 550 亿底仓、+11 亿浮存息与 6-K 拆表，倍数调升至 12.5 倍", "cls": "act-bear"}, "text": "多头拿出的硬据我逐条核验完毕，属实的部分大方采纳：第一，<b>659.8 亿</b>分红回购完全对得上现金流量表，资本配置折价撤回一半，主业倍数由 12.0 倍上调至 <b>12.5 倍</b>（不再往上加，因跨界买欧洲线下卖场的毛病还在）；第二，采纳 18 天营运底仓 <b>550 亿</b>及对应的 <b>+11 亿</b>活期浮存金息，并补扣德国 CECONOMY 交割现金；第三，采纳 6-K 原表拆分（371.1 亿长期定存与证券给 <b>80%</b>、600.2 亿联营股权按 <b>30%</b> 计，共认 <b>477 亿</b>，全归零太极端）；第四，核实 2025 年资本开支里确有 <b>40.98 亿</b>走公募不动产基金（REITs）出表的开发物业，将超额维持开支由 20 亿下调至 <b>10 亿</b>。", "plain": "有理有据我就认！多头列的 660 亿分红回购我翻现金流量表核对过了，一分不假，我把倍数从 12 倍提回 <b>12.5 倍</b>！550 亿开店底仓、11 亿底仓活期息、德国收购扣款，还有那 41 亿可以打包发基金回血的仓库投入，我也全认！长期投资拆表也认，不过 371 亿里有很多银行大额定期存款，我按 8 折算、600 亿联营股权按 3 折算，别一股脑全当零。", "cites": ["2025 年开发物业 40.98 亿可经公募 REITs 出表，超额维持开支由 20 亿降至 10 亿", "空头采纳 550 亿底仓、+11 亿浮存息及 6-K 拆表，倍数调至 12.5 倍"]}, {"id": "M9", "role": "bear", "topic": "capex_tax_mult", "round": "空头第二轮（精准补刀）· 抓实物流现金算少 67 亿与 18.2% 真实税率，双方盈利收口至 7.1%", "round_plain": "空头最后补两刀：物流现金储备其实是 382 亿不是 315 亿！而且今年实际税率 18.2%，不能按 16.5% 偷省税！", "time": "20:32", "replyTo": "M5", "act": {"text": "🩸 补刀收口：物流储备 382 亿 + 有效税率 18.2% → 常态 225 亿（距多头仅 7.1%！）", "cls": "act-bear"}, "text": "最后两处硬补刀请裁判二元裁决：第一，<b>京东物流资金储备算少了</b>——物流 2026 中报白纸黑字写的是 <b>382 亿</b>而非 315 亿、京东健康是 <b>715 亿</b>而非 700 亿，按毛储备扣少数股东达 <b>412.5 亿</b>；第二，<b>16.5% 税率站不住脚</b>——2026 前三季官方有效税率实打实是 <b>18.2%</b>（因新业务独立法人亏损无法跨主体抵税），2025 年 8.6% 属递延税资产一次性跳升扭曲，常态必须按 <b>18.2%</b>！修正后我定锚常态盈余 <b>225 亿</b>、净现金 <b>721 亿</b>、12.5 倍公允 <b>146.60 港元</b>（二档 114.3—121.7 / 一档 ≤99.7 港元）。我与多头常态盈余（241 亿）差距已缩至 <b>7.1%</b>，移交裁判落锤！", "plain": "收尾前我再补两刀交裁判拍板：第一，多头把京东物流账上的钱算少了，中报原文写的资金储备是 <b>382 亿</b>不是 315 亿，健康是 <b>715 亿</b>；第二，今年前九个月京东真实交税比例高达 <b>18.2%</b>（外卖子公司亏的钱没法直接帮零售抵税），多头按 16.5% 算太美好了！按新账算完我给出常态赚 <b>225 亿</b>、公允 <b>146.60 港元</b>。现在咱们两边盈利只差 <b>7.1%</b>，请裁判一锤定音！", "cites": ["京东健康 26H1 资金储备 715 亿 / 京东物流 382 亿；2026 前三季实际税率 18.23%", "空头第二轮终稿：常态盈余 225 亿｜净现金 721 亿｜公允 146.60 港元（差距 7.1%）"]}, {"id": "M10", "role": "judge", "topic": "verdict", "round": "裁判第三轮（Swarm 盲审落锤）· 分歧 7.1% 免开加时，物理双盲定锚 145.85 港元", "round_plain": "裁判拍板（v5.1）：两边分歧只剩 7.1% 不用打加时了！我逐项一锤定音，蒙眼锁死公允 145.85 港元！", "time": "20:38", "replyTo": "M9", "act": {"text": "⚖️ Swarm 盲审终审 v5.1：ev_delta -570.18 亿｜常态 226.67 亿｜13.0 倍 → 145.85 港元", "cls": "act-judge"}, "text": "多空常态自由盈余（steady_oe）分歧已收口至 <b>7.1%（≤15% 阈值）</b>，免开加时当庭落锤！执行非黑即白二元裁决：① <b>零售韧性反杀成功</b>，采纳核心主业 <b>525 亿</b>；② <b>外卖战损、超额维持开支（-10 亿）与 18.2% 高税率空头命中死穴</b>，常态新业务锁死 <b>-200 亿</b>；③ <b>现金穿透分项裁定</b>：合并已扣全额有息债 736.7 亿，子公司按净现金剥离 <b>-385 亿</b>，371.1 亿长期定存及证券按八折计 <b>+296.88 亿</b>，600.2 亿非上市联营股权现状计 <b>0</b>（达产三折计 +180.07 亿），得 <b>归母硬净现金 +570.18 亿（ev_delta = -570.18 亿）</b>；④ <b>常态盈余 226.67 亿</b>（达产 326.18 亿），对标阿里 16 倍/美团 15.5 倍折让给 <b>13.0 倍</b>，盲定公允 <b>145.85 港元</b>，二档 <b>113.76—121.06 港元</b>，一档重锤 <b>≤96.26 港元</b>（市净率 1.03 倍严守历史铁底）！", "plain": "双方盈利差距缩到了 <b>7.1%</b>，非常精彩，不用加时直接落锤！我的蒙眼裁决如下：零售主业确实硬气我认 525 亿，但外卖年亏 200 亿、多花的 10 亿设备维护费和 18.2% 真实税率我都判空头赢；家底这边，600 亿卖不掉的非上市股权当下先算 0 元，371 亿定存股票打八折，算清硬闲钱 <b>570.2 亿</b>、正常一年实赚 <b>226.7 亿</b>，给 <b>13 倍</b>得出蒙眼合理价 <b>145.85 港元</b>，正常买点 <b>113.76—121.06 港元</b>，抄底重锤线 <b>96.26 港元</b>！", "cites": ["Swarm v5.1 盲定坐标：常态 226.67 亿 / 达产 326.18 亿 / 硬净现金 570.18 亿 / 13.0 倍", "公允 145.85 港元｜二档 113.76—121.06 港元｜一档 ≤96.26 港元（市净率 1.03 倍）"]}, {"id": "M11", "role": "host", "topic": "verdict", "round": "法医召令 · 流程 B（127.34 港元）vs Swarm（145.85 港元）分歧 14.5%，双线 Carbon 法医出动", "round_plain": "主席插话：发现两条盲审路线公允价差了 14.5%（127.34 vs 145.85 港元）！立刻派出两位法医官翻原表破案！", "time": "20:41", "replyTo": "M10", "act": {"text": "🚨 触发 >8% 分歧双线法医机制：主路 v5.2 ∥ 独立无菌半盲 v5.2b 同步开查", "cls": "act-host"}, "text": "Swarm 终审（v5.1：<b>145.85 港元</b>）与第一棒流程 B 盲审（v5.0：<b>127.34 港元</b>）公允分歧达 <b>14.54%（触发 >8% 智能门限）</b>！核心分歧锁定在三处：① 子公司现金与德国收购要约差额超 330 亿；② 零售、物流与新业务常态口径错位；③ 13.0 倍 vs 13.5 倍主业倍数。严禁和稀泥取中间值！我同时派驻两位 Carbon 法医官并行攻坚：<b>主路法医（v5.2）</b>逐页核验 6-K、三大子公司港交所中报与欧洲公告定案唯一终版；<b>半盲法医（v5.2b）</b>在物理无菌隔离室里不知现价、不知总价，做 11 项纯粹二元站队验证！", "plain": "先别急着定终稿！我把刚才 Swarm 算的 <b>145.85 港元</b>和第一棒独立算的 <b>127.34 港元</b>一碰，发现差了 <b>14.5%</b>，主要差在子公司闲钱、德国收购尾款和物流盈利口径上。咱们绝不搞“加起来除以二”的浆糊账！我马上同时派出两位法医官：一位翻遍所有港股中报和德国公告定出终极版 <b>v5.2</b>；另一位关进无菌小黑屋做反锚定盲审 <b>v5.2b</b>，两头互相验真！", "cites": ["v5.0（127.34 港元 / ev_delta -237.70 亿）vs v5.1（145.85 港元 / ev_delta -570.18 亿）", "触发 >8% 智能并发门限：主路法医 v5.2 与独立半盲法医 v5.2b 双线核验"]}, {"id": "M12", "role": "forensic", "topic": "cash_penetration", "round": "法医破案一（现金铁证）· 抓获漏扣的 12.15 德国退市要约，双线法医硬净现金惊人咬合", "round_plain": "法医破案一：抓到一条大漏网鱼！12 月 15 日刚启动的 24 亿德国退市尾款漏扣了！两位法医算出的硬闲钱居然只差 6.5 亿！", "time": "20:59", "replyTo": "M11", "act": {"text": "🔬 现金账破案：硬净现金精确锁死 436.57 亿（半盲对照 443.04 亿，误差 <1.5%！）", "cls": "act-judge"}, "text": "翻完一手公告，现金悬案彻底水落石出，且我与隔离室半盲法医（v5.2b）算出的结果<b>惊人误差不到 1.5%（436.57 亿 vs 443.04 亿）</b>！三大铁证：① <b>抓获 v5.1 漏扣的德国退市尾款</b>：除 11 月 12 日交割 59.8%（13.35 亿欧元）外，京东已于 <b>2026 年 12 月 15 日正式开启剩余 14.8% 无条件全现金退市要约（3.30 亿欧元，无最低门槛）</b>，两笔合计 16.65 亿欧元按 12 月汇率 7.22 必须实扣 <b>-120.21 亿元</b>；② <b>三家上市子公司 2026 中报逐家净现金穿透</b>：健康 715 亿（零债）×32.84% + 物流（382 亿减已并入集团总债的 <b>51.75 亿银行借款</b>）×36.50% + 工业 148 亿×29.06% = <b>-398.36 亿元</b>（既纠偏 v5.0 拍 25% 误切零售现金，又杜绝物流债双扣）；③ 锁定匹配负 21.5 天现金循环周期的 <b>21 天底仓 -634.52 亿</b>、补提境内纯超额现金 10% 跨境预提税 <b>-15.52 亿</b>，叠加 371.1 亿非流定存与证券八折 <b>+296.88 亿</b>，精确闭合 <b>归母硬净现金 +436.57 亿（ev_delta = -436.57 亿）</b>！", "plain": "硬现金账全查清了，而且我跟小黑屋里的半盲法医居然背靠背算得几乎一模一样（<b>436.6 亿 vs 443.0 亿</b>，误差不到 1.5%）！查出三笔真账：第一，除了 11 月交割买德国卖场，京东 <b>12 月 15 日刚对剩下 14.8% 散户发了无条件全现金退市要约</b>，合计 16.65 亿欧元合 <b>120.2 亿</b>必须全扣，之前漏了 24 亿！第二，逐家查三家港股子公司中报，扣掉京东物流 51.75 亿银行贷款防双扣，小股东净现金正好是 <b>398.4 亿</b>；第三，锁死 21 天保命底仓 634.5 亿、扣 15.5 亿跨境汇出税，再加 371 亿定存打八折，最终铁打硬闲钱是 <b>436.57 亿元</b>！", "cites": ["德国 CECONOMY：11.12 交割 13.35 亿欧 + 12.15 无条件退市要约 3.30 亿欧 = 120.21 亿人民币", "三子公司 26H1 中报净现金穿透 -398.36 亿；归母硬净现金终审 +436.57 亿（达产 +616.64 亿）"]}, {"id": "M13", "role": "forensic", "topic": "capex_tax_mult", "round": "法医破案二（分子抓虫）· 纠偏物流 Non-IFRS 错配、砍除永续存货三重扣减", "round_plain": "法医破案二：抓到物流漏扣 10 亿股权激励的坑！同时把重复扣了三次的存货拖累清零，锁死常态实赚 215.61 亿！", "time": "20:59", "replyTo": "M12", "act": {"text": "🔬 分子外科手术：物流纠偏回 GAAP 62 亿 + 浮存息 12.69 亿 → 常态 215.61 亿 / 达产 308.31 亿", "cls": "act-judge"}, "text": "盈利端四记精准手术：① <b>抓获物流口径错配</b>：2026 三季报近 12 个月京东物流美国标准会计（US GAAP）分部经营利润仅 <b>65.09 亿元</b>，Swarm 引用的 75 亿实为港股“经调整口径”（把物流分部自身股权激励加回去了），果断回砍至 <b>62.00 亿元</b>；② <b>零售采 525 亿 + 新业务锁 -200 亿 + 总部 -75 亿</b> = 合并经营溢利 <b>312.00 亿元</b>，非经营只认踢出闲钱的 634.52 亿底仓 2% 活期息 <b>+12.69 亿</b>（砍除 v5.0 混入定存的 +20 亿）；③ <b>税率与少数股东双校</b>：常态与达产全程锁死 <b>18.23%</b> 真实税率（驳回 v5.1 达产降税虚增），剔除已剥离子公司冗余利息后纯经营少数股东损益核实为 <b>-40.00 亿</b>；④ <b>现金调节纠偏</b>：归母维持性资本开支超额 <b>-9.89 亿</b>须在税后扣减，而 26Q3 存货备货流出已在期末现金扣清且有供应商负账期垫资，永续存货营运资金摩擦归零（消三重扣减）→ 锁死 <b>常态盈余 215.61 亿、达产盈余 308.31 亿</b>！", "plain": "利润表也动了四刀精准手术：第一，Swarm 把京东物流写成赚 75 亿是用了剔除发股成本的“经调整利润”，查标准会计原表实际只有 <b>65.1 亿</b>，我果断砍回 <b>62 亿</b>防漏扣高管股票！第二，零售在国补退坡下毛利率反创新高，保留 <b>525 亿</b>，外卖锁死年亏 <b>200 亿</b>，底仓活期息只认 <b>12.69 亿</b>，一分不双算；第三，全程锁死 <b>18.23%</b> 真实税率，绝不在达产时凭空降税；第四，设备重置超额开支 <b>9.89 亿</b>在税后实扣，但存货备货钱早就从账上扣过且有供应商垫资，取消每年再扣 11.8 亿的三重冤枉罚！最终锁死：<b>常态一年真赚 215.61 亿，外卖止血后达产赚 308.31 亿</b>！", "cites": ["京东物流近 12 个月标准会计分部经营利润 65.09 亿（驳回 75 亿经调整口径）", "v5.2 分子闭环：常态 215.61 亿｜达产 308.31 亿（全程锁死 18.23% 有效税率）"]}, {"id": "M14", "role": "forensic", "topic": "verdict", "round": "法医破案三（双闸合龙）· 13.5 倍过防双杀下闸 + 66% 重锤守破净铁底 → 唯一生效 138.82 港元", "round_plain": "法医破案三：13.5 倍守住不冤杀下限、66% 折价守住破净铁底！唯一生效公允 138.82 港元，同步呈报半盲对照 118.88 港元！", "time": "20:59", "replyTo": "M13", "act": {"text": "🏆 v5.2 唯一终审定案：公允 138.82 港元｜二档 91.62—115.22 港元｜一档 ≤91.62 港元（破净 0.983 倍）", "cls": "act-judge"}, "text": "最后完成双闸保险丝硬检：① <b>主业倍数定 13.50 倍</b>（较阿里 16 倍 / 美团 15.5 倍折让 2.0—2.5 倍，对应达产仅 <b>9.44 倍</b>）：因为分子已永续扣 -200 亿外卖、分母已扣完 120 亿欧洲尾款且 600 亿联营股权归零，若强压 13.0 倍会让二档达产倍数跌穿 7.50 倍防双杀下闸（仅 7.18 倍），而 <b>13.50 倍</b>下二档上限达产倍数正好 <b>7.60 倍 ≥ 7.50 倍</b>，同时拆骨估值（135.4—138.8 港元）高度咬合！② <b>一档重锤折价采 66.0%（91.62 港元）</b>：若套用 71%（98.56 港元，市净率 1.057 倍）会刺穿近三年最低市净率 0.88 倍之 +18% 硬红线（96.82 港元），而 <b>91.62 港元隐含市净率 0.983 倍（破净！）</b>，零警告全线通关！③ <b>同步呈报半盲法医（v5.2b）反锚定行</b>：其硬净现金（443.04 亿）与本版几乎一致，仅因零售取三年国补均值 486.3 亿与 13.0 倍，定锚公允 <b>118.88 港元</b>（二档 84.40—98.67 港元），保留为驾驶舱第四独立预设档位！", "plain": "最后过两道安全红线：既然我们已经在账本里把外卖年亏 200 亿、德国尾款 120 亿全扣干净，还把 600 亿京东科技和千亿仓库地产当 0 元白送，主业就不能再往死里压倍数——给 <b>13.5 倍</b>（仍比阿里、美团便宜两三倍）算出唯一生效合理价 <b>138.82 港元</b>，拆骨算账也正好 135—139 港元完美对上！正常建仓上限 <b>115.22 港元</b>（打 8.3 折），一档破净抄底重锤线卡死在 <b>91.62 港元</b>（市净率 0.983 倍直接跌破净资产），完美贴合近三年历史铁底！另外，小黑屋里的半盲法医因为把零售按过去三年均值再压严一档、给 13 倍，算出了更极严的对照价 <b>118.88 港元</b>（98.67 以下才买），我们把四个版本全放进驾驶舱让你一眼比对！", "cites": ["v5.2 终审：(215.61 × 13.50 + 436.57) ÷ 28.18295 ÷ 0.8556 = 138.82 港元（0.00 误差）", "v5.2b 半盲对照：ev_delta -443.04 亿 / 常态 186.42 亿 / 13.0 倍 → 公允 118.88 港元"]}, {"id": "M15", "role": "host", "topic": "verdict", "round": "宿主揭盲开箱 · 拆封实时股价 103.90 港元：稳落二档黄金中下沿，常态内生回报冲上 10.42%！", "round_plain": "激动人心的拆盲盒时刻！今天港股实时现价 103.90 港元——稳稳落在正常建仓区下半段，内生回报高达 10.42%！", "time": "21:00", "replyTo": "M14", "act": {"text": "🔓 拆封现价 103.90 港元：公允 74.8% 水位｜常态 EV 回报 10.42%｜达产回报 14.90%｜股息 3.77%", "cls": "act-host"}, "text": "<b>现在当众拆封物理隔离信封！</b>京东集团-SW（09618.HK）2026 年 12 月 22 日实时股价为 <b>103.90 港元/股</b>（折合总市值 <b>2,505.38 亿元人民币</b>，TTM 即期股息率 <b>3.77%</b>）！对照 <b>v5.2 法医唯一生效坐标（公允 138.82 港元）</b>：现价仅处公允价值的 <b>74.8%</b>，稳稳落于<b>第二档正常建仓区（91.62—115.22 港元）的黄金中下沿</b>！剔除 <b>436.57 亿元</b>归母硬净现金后，今日买下京东整盘主营生意的严苛企业价值（True EV）仅 <b>2,068.81 亿元</b>——对应常态自由盈余仅 <b>9.60 倍（常态真实内生回报率高达 10.42%！）</b>，对应外卖减亏达产盈余更是低至 <b>6.71 倍（达产回报率 14.90%！）</b>，且 600 亿京东科技联营股权、1,432 亿历史成本仓网地产与德国 CECONOMY 全部 0 元白送！", "plain": "<b>盲盒正式拆封！</b>今天（2026 年 12 月 22 日）京东港股卖 <b>103.90 港元</b>！对照咱们四轮死磕出来的合理身价 <b>138.82 港元</b>，今天相当于直接打 <b>7.5 折</b>，正踩在正常建仓区（91.62—115.22 港元）偏便宜的下半段！按今天买下整家公司算，扣掉它兜里 436.6 亿铁打硬闲钱，你实际只花了 <b>2,068.8 亿</b>就买下每年常态稳赚 215.6 亿的庞大自营和物流帝国——<b>一年真实内生回报高达 10.42%</b>（外卖一旦止血更是飙到 <b>14.9%</b>），躺着吃现金分红也有 <b>3.77%</b>，再加上持续注销回购，安全垫相当厚实！", "cites": ["实时现价 103.90 港元（总市值 2,505.38 亿人民币）→ 严苛企业价值 2,068.81 亿元", "现价 9.60 倍常态 EV/OE（回报 10.42%）｜6.71 倍达产（回报 14.90%）｜即期股息率 3.77%"]}, {"id": "M16", "role": "judge", "topic": "verdict", "round": "投委会终审行动令 · T1 级防守价值标的：分批建底仓 5%—8%，留足子弹伏击 ≤91.62 港元破净重锤！", "round_plain": "投委会实操指令：现在可以分批建 5%—8% 底仓吃 10.4% 回报，千万留好后手子弹等跌破 91.62 港元破净重锤！", "time": "21:00", "replyTo": "M15", "act": {"text": "✅ 实战指令：当前建底仓 5%—8%｜破 91.62 港元破净打满 12%—15%｜173.53 港元以上止盈", "cls": "act-bull"}, "text": "<b>全票通过实战执行指令（T1 级核心防守价值标的，单票总仓位宪法上限 15%）：</b>① <b>当下区间（103.90 港元，二档中下沿）</b>：按主锚 <b>v5.2</b>，现价已提供 <b>10.42%</b> 常态内生回报与约 <b>8%—10%</b> 级“分红+注销回购”综合股东回报，可果断分批建立 <b>5%—8% 底仓</b>（若您偏向极严半盲派 <b>v5.2b</b>，则耐心等回调约 5% 跌破 <b>98.67 港元</b>再下第一笔）；② <b>重锤加仓线（≤91.62 港元，跌破净资产 0.983 倍）</b>：若未来因某季外卖亏损反复或家电清库砸穿 91.62 港元，常态回报跃升至 <b>12.2%+</b>、股息破 <b>4.27%</b>，果断将剩余子弹打满至 <b>12%—15%</b>；③ <b>严守三道证伪红线</b>：紧盯季度新业务亏损是否真正跌破单季 70 亿、零售毛利率能否守住 19%、以及每年真金白银回购注销是否持续兑现——一旦主业跌破底线或再抛百亿级无序跨界并购，立即启动降级止损！", "plain": "<b>最后给一句落地实操大白话（单只股票最多买到总仓位 15%）：</b>今天 <b>103.90 港元</b>已经够便宜，普通稳健派现在就可以分 2—3 批建 <b>5%—8% 的底仓</b>，先上车享受超过 10% 的内生回报和将近 4% 的股息（如果性格极度保守、认同小黑屋极严版 v5.2b，也可以多等它再跌 5% 到 <b>98.67 港元</b>以下再动手）。记住千万别一把梭哈！一定要留出一半子弹，万一后面季报外卖再吓唬市场把股价砸穿 <b>91.62 港元（跌破净资产）</b>，闭眼重锤打满到 <b>12%—15%</b>！将来涨过 <b>173.53 港元</b>就果断分批止盈落袋为安！", "cites": ["分批策略：103.90 港元建 5%—8% 底仓｜≤91.62 港元破净重锤至 12%—15%｜≥173.53 港元止盈", "核心跟踪路标：新业务单季亏损收敛、零售毛利率守 19%+、全注销回购持续性"]}], "clash_cards": [{"topic": "cash_penetration", "title": "⚔️ 交锋一：2,045 亿账面现金到底有多少归京东股东？（v5.2 锁死 436.57 亿）", "title_plain": "⚔️ 大吵一：账上躺着两千亿现金，到底有多少真归大股东？", "verdictBadge": "🔬 双线法医穿透误差 <1.5%：补扣德国退市尾款 + 三子公司净现金精确剥离", "bear": "空头首轮仅扣健康/物流少数股东现金 372 亿与 250 亿底仓，且将 971 亿长期投资统按七折计入，误算净现金高达 1,366 亿；二轮采纳 550 亿底仓与 6-K 拆表，但仍漏扣 12 月 15 日刚启动的德国退市要约及跨境预提税。", "bear_plain": "空头一开始光顾着骂外卖，现金账反而算松了：把 600 亿卖不掉的股权打七折当现钱，还漏掉了京东工业小股东和 12 月刚生效的德国退市尾款。", "bull": "多头翻出 2026Q3 6-K 原表拆穿 971.32 亿里 600.22 亿是无流动性联营股权（京东科技），主动挤水至 550 亿底仓并扣德国交割款，但低估了京东物流资金储备（315 亿 vs 实际 382 亿）且未扣 12.15 退市要约与跨境预提税。", "bull_plain": "多头立大功翻出季报原表拆穿 600 亿卖不掉的股权、主动留了大底仓，但算低了京东物流账上的钱，也忘了算 12 月 15 日刚生效的 24 亿德国退市尾款。", "rebuttal": "双线 Carbon 法医逐家查阅三大上市子公司 2026 中报与德国公告：① 物流 382 亿现金减 51.75 亿银行借款防双扣，三子公司少数股东净现金精确为 -398.36 亿；② 补扣 12.15 无条件 14.8% 德国退市要约（3.30 亿欧），共扣 -120.21 亿；③ 锁 21 天底仓 -634.52 亿与 10% 跨境税 -15.52 亿。", "rebuttal_plain": "两位法医官分别去查了三大子公司港股中报和德国公告，把每笔漏项全抓齐：三家小股东净现金正好 398.4 亿、德国两笔尾款合扣 120.2 亿、再留 21 天保命钱和跨境税。", "judge": "最终主路法医（v5.2）核定归母硬净现金 +436.57 亿（ev_delta = -436.57 亿，达产含联营三折 -616.64 亿），与无菌隔离室半盲法医（v5.2b：-443.04 亿）误差不到 6.5 亿，铁板钉钉！", "judge_plain": "最终铁打硬闲钱锁死 436.57 亿元（小黑屋半盲法医独立算出 443.04 亿，误差不到 1.5%），彻底告别拍脑袋！把 600 亿京东科技和德国卖场全当 0 元白送安全垫！"}, {"topic": "retail_delivery", "title": "⚔️ 交锋二：外卖是短期战损还是长期黑洞？国补退坡零售扛得住吗？", "title_plain": "⚔️ 大吵二：外卖一年烧几百亿什么时候止血？家电国补退了零售会不会崩？", "verdictBadge": "🩸/🛡️ 二元分判：外卖锁死常态 -200 亿硬伤 ｜ 零售创 20.1% 毛利新高反杀成功", "bear": "近一年新业务狂烧 446.5 亿，三季度环比减亏骤降至仅 2.1 亿（单季仍亏 96.4 亿），且三季度存货大增 15% 拖累单季自由现金流转负 -239 亿，质疑外卖长期化失血与国补透支后主业失速。", "bear_plain": "空头猛攻：新业务近一年烧掉 446 亿，三季度减亏几乎停滞、每季还亏近百亿，再加上国补退坡后存货暴增 15%，怕主业撑不住。", "bull": "三季度家电大盘下滑约 10%，京东带电仅微降 0.7%，日百大增 8.1%、广告增 9.6%，零售毛利率逆势首破 20.1%、近一年经营利润创 534.1 亿新高；坦诚认领外卖骑手 36 亿刚性社保与非外卖漏水口，主动将常态损下修至 -200 亿。", "bull_plain": "多头拿硬数据反击：家电大盘跌一成京东几乎没掉量，零售毛利率反而冲破 20% 创历史新高！但多头非常诚实，直接承认外卖靠自己赚不了钱、同意按年亏 200 亿算。", "rebuttal": "法医核查 2026Q3 分部实绩确认：零售 534.1 亿近 12 个月经营利润含金量过硬，留 -9.1 亿清库缓冲定 525 亿（注：半盲对照 v5.2b 更严，取 2024—2026 三年国补均值 486.3 亿）；新业务则锁死常态 -200 亿、达产硬封顶 -100 亿，严禁计外卖正利润。", "rebuttal_plain": "法医分项裁决：零售真扛住了国补退坡，主锚认 525 亿（小黑屋半盲版更严只认三年均值 486 亿）；外卖绝不画大饼，常态按一年硬亏 200 亿算，达产也只算预算封顶减半到亏 100 亿。", "judge": "二元裁决清晰不和稀泥：肯定零售现金牛护城河的同时，在分子永续背上每年 -200 亿新业务战略包袱，绝不拿“外卖明天就盈利”的幻觉骗自己！", "judge_plain": "一句话总结：认可京东主业是硬核现金牛，但也老老实实把外卖和出海当成每年固定烧 200 亿的大包袱背在身上算估值，绝不自欺欺人！"}, {"topic": "capex_tax_mult", "title": "⚔️ 交锋三：物流口径漏扣、税率 18.23% 与维持开支/存货防双扣", "title_plain": "⚔️ 大吵三：物流利润有没有注水？税率、设备更新和存货怎么算才不重复扣钱？", "verdictBadge": "🔬 外科纠偏：物流回砍至 GAAP 62 亿 ｜ 浮存息 12.69 亿 ｜ 永续存货 WC 归零", "bear": "空头精准指出 2026 前三季实际有效税率高达 18.23%（非 16.5%），且三季度净资本开支年化逾 200 亿高于折旧摊销，要求实扣维持性资本开支缺口。", "bear_plain": "空头揪住两点不放：京东真实交税比例高达 18.2%，不能偷省税；而且每年花在设备仓库上的钱比账面折旧多，必须实打实多扣一笔。", "bull": "多头证明 2025 年资本开支中有 40.98 亿属可发公募不动产基金（REITs）回血的开发物业；同时坚持踢出闲钱的营运底仓活期息必须留在分子防双杀，仓库租赁负债 368.7 亿绝不可重复当债扣。", "bull_plain": "多头澄清：资本开支里一大块是盖好就能打包卖给基金回血的仓库，不是纯消耗；而且被踢出去的周转底仓在银行赚的活期利息理应算回利润，房租债更不能罚两次。", "rebuttal": "法医抓出 Swarm 最大隐蔽错漏：京东物流 75 亿系港股经调整（Non-IFRS）口径，漏扣了约 10 亿物流分部股权激励，查美股标准会计原表近一年仅 65.09 亿，果断回砍至 62 亿；同时全程锁死 18.23% 税率、税后扣维持开支缺口 -9.89 亿，并查实同比供应商垫资全额覆盖存货增长，取消每年 -11.84 亿的永续存货三重扣减。", "rebuttal_plain": "法医抓出一只隐蔽大虫：物流 75 亿把发给物流高管的股票漏扣了，查原表砍回 62 亿！税率全程锁死 18.23%，设备超额投入税后实扣 9.89 亿，但存货早就由供应商垫资且现金表扣过了，取消三重扣减！", "judge": "v5.2 分子严密闭环：归母常态自由盈余锁死 215.61 亿元（仅占 2024 年净利峰值 413.6 亿的 52.1%），达产收敛满血盈余 308.31 亿元。", "judge_plain": "一番挤干水分加防双扣下来，锁死京东常态一年真能落袋 215.61 亿元（只有 2024 年巅峰利润的一半出头），挤得干干净净！"}, {"topic": "verdict", "title": "⚔️ 交锋四：对比金标阿里 16 倍 / 美团 15.5 倍，京东到底配多少倍与哪条铁底？", "title_plain": "⚔️ 大吵四：隔壁阿里 16 倍、美团 15.5 倍，京东配给几倍？跌到哪才算铁底？", "verdictBadge": "⚖️ 双闸合龙：13.5 倍过防双杀下闸 ｜ 66% 重锤 91.62 港元破净守铁底", "bear": "空头认为 1P 重资产自营毛利薄、叠加 73.1% 超级投票权下反复跨界烧钱（外卖+欧洲卖场），应比阿里折让 20%—25% 仅给 12.0—12.5 倍。", "bear_plain": "空头坚持：自营苦生意加上老板爱跨界花钱，绝不能蹭阿里、美团的高估值，最多只给 12 到 12.5 倍。", "bull": "多头反击：两年派息+全注销回购 660 亿四强第一，且分子已永续背上 -200 亿外卖包袱、分母已清零 600 亿京东科技与德国卖场，再压低倍数构成双重杀估值，坚持折让 2—2.5 倍给 13.5 倍。", "bull_plain": "多头不干了：人家两年真金白银分红回购 660 亿全行业第一，咱们算账时又把所有坏事扣了底朝天、好资产全当 0 元白送，已经主动比阿里便宜两三倍了，不能再按快倒闭的公司打折！", "rebuttal": "法医实测硬保险丝一锤定音：若按 13.0 倍定价，二档上限隐含达产倍数会跌穿 7.50 倍防过度杀估值下闸（仅 7.18 倍）；而采 13.50 倍（达产 9.44 倍）正好 7.60 倍过闸，且与拆骨 SOTP（135.4—138.8 港元）无缝咬合；同时一档重锤折价采 66%（91.62 港元，0.983 倍破净），精准守住近三年最低市净率 0.88 倍之 +18% 硬红线（96.82 港元）。", "rebuttal_plain": "法医拿系统双保险丝一测就破案了：给 13.5 倍既比阿里、美团便宜两三倍，又不会冤杀到荒唐地步，拆骨算账也完全对得上；抄底线则压严到打 6.6 折的 91.62 港元，直接跌破每股净资产，完美贴合历史最惨大底！", "judge": "唯一生效终锚：公允 138.82 港元｜二档 91.62—115.22 港元｜一档破净重锤 ≤91.62 港元（揭盲现价 103.90 港元正处二档黄金中下沿，分批建底仓 5%—8%）。", "judge_plain": "最终铁板钉钉：合理价 138.82 港元，115.22 以下建底仓，91.62 以下破净重锤！今天卖 103.90 港元正好落在建仓区偏便宜的位置，分批上车留好后手子弹！"}], "unblind": {"sealed_title": "🔒 2026-12-22 京东集团-SW（09618.HK）港股实时股价信封已封存（v5.2 双线法医终版）", "sealed_desc": "跨模型三巨头（Neon × Opus × Carbon）物理双盲激辩将常态盈利分歧收口至 7.1%（Swarm 盲定 145.85 港元 vs 流程 B 127.34 港元），再经双线 Carbon 法医逐笔核查三家上市子公司中报、补扣 12 月 15 日刚启动的德国 CECONOMY 无条件退市要约并纠偏京东物流口径，唯一锁死 v5.2 公允 138.82 港元（二档 91.62—115.22 港元 / 一档破净重锤 ≤91.62 港元；同步保留独立半盲对照 v5.2b 公允 118.88 港元）。点击拆封今日真实港股现价：", "sealed_desc_plain": "三大顶级模型蒙眼激辩后，两位法医官分别翻遍港股中报和德国收购公告，把隐藏尾款和口径水分全部查清，一锤锁死合理身价 138.82 港元（115.22 以下分批建仓、91.62 以下破净重锤）！点击下方金色按钮拆封今天实时股价：", "header_title": "🔓 揭盲开箱！港股现价 103.90 港元｜稳落二档黄金中下沿（公允 74.8%），常态内生回报飙上 10.42%，分批建底仓 5%—8%！", "header_badge": "✅ 现价 103.90 港元较公允 138.82 港元打 7.48 折（严苛 EV 2,068.81 亿｜9.60× 常态 EV/OE｜常态回报 10.42%｜达产回报 14.90%｜TTM 股息 3.77%），可分批建底仓并留足子弹伏击 ≤91.62 港元破净坑！", "stats": [{"k": "🇭🇰 港股实时现价（09618.HK）对比 v5.2 盲定坐标", "v": "103.90 港元（公允 138.82 港元之 74.8%｜稳落二档 91.62—115.22 港元中下沿，距一档破净重锤 91.62 港元仅差 11.8%）", "color": "bull"}, {"k": "四套独立审理全景演进与双线法医硬账咬合", "v": "流程 B v5.0: 127.34｜Swarm v5.1: 145.85 → 主锚 v5.2: 138.82 港元（独立半盲极严对照 v5.2b: 118.88 港元，两者硬净现金误差 <1.5%）", "color": "judge"}, {"k": "严苛真实企业价值（True EV）与归母硬净现金穿透", "v": "总市值 2,505.38 亿 − 归母硬净现金及定存 436.57 亿 = 严苛企业价值 2,068.81 亿元人民币（600 亿京东科技与千亿仓网 0 元白送）", "color": "gold"}, {"k": "现价真实内生回报率与即期股东现金回报", "v": "常态 EV 回报 10.42%（9.60×）｜外卖减亏达产回报 14.90%（6.71×）｜即期现金股息率 3.77%（叠加持续全注销回购）", "color": "bull"}, {"k": "历史市净率铁底与防双杀下闸校验", "v": "现价市净率 1.114 倍（近 2 年铁底 1.01 倍）｜一档 91.62 港元直接破净（0.983 倍），二档上限达产 EV/OE = 7.60 倍稳过下闸", "color": "host"}, {"k": "商业定级与宪法实战仓位纪律（单票上限 15%）", "v": "T1 级核心防守价值现金牛｜建议现价分批建底仓 5%—8%（极严派可等回踩 v5.2b 二档 98.67 港元），破 91.62 港元打满 12%—15%", "color": "bull"}], "stats_plain": [{"k": "今天京东港股卖多少钱？现在能不能直接下手？", "v": "今天卖 103.90 港元，比咱们挤干全部水分算出的合理价（138.82 港元）直接打七五折！稳稳掉在正常建仓区（91.62—115.22 港元）偏便宜的下半段，可以分 2—3 批建 5%—8% 底仓！", "color": "bull"}, {"k": "现在 103.90 港元买进去，一年真实能赚多少钱？", "v": "按今天买下整家公司、扣掉兜里 436.6 亿铁打硬闲钱，相当于只花 2,069 亿买下一年常态稳赚 215.6 亿的大生意，一年真实内生回报高达 10.42%！一旦外卖止血，回报直接飙到 14.9%，外加 3.77% 现金分红和真金白银注销回购！", "color": "gold"}, {"k": "为什么不一把买满，还要留一半子弹等什么？", "v": "因为京东过去三年最恐慌时跌破过净资产（最低 0.88 倍，今年也探过 1.01 倍），而且未来一两季外卖和欧洲卖场还可能制造短期利润难看！留出一半子弹，万一砸穿 91.62 港元（直接破净），就能闭眼抄大底买满 12%—15%！", "color": "judge"}, {"k": "如果我是极度保守派，有没有更苛刻的参考买点？", "v": "有！咱们专门请了小黑屋里的半盲法医跑出一版更严苛的 v5.2b（把零售按过去三年均值再砍一刀、倍数压到 13 倍），算出合理价 118.88 港元、买点 98.67 港元以下。极度保守的朋友多等 5% 回调破 98.67 港元再动手也完全顺手！", "color": "host"}, {"k": "这笔投资白送了哪些 0 元免费大礼包？", "v": "我们算身价时，把账上 600 亿元京东科技等非上市股权、1,432 亿元历史成本自建仓库物流地产、刚花 120 亿买下的德国线下家电龙头，全都按 0 元白送算！将来只要任意一块盘活变现，都是纯赚的意外惊喜！", "color": "bull"}, {"k": "买进去之后最需要盯紧哪三条防翻车底线？", "v": "一是新业务单季亏损必须逐步降到 70 亿以内别继续失控；二是京东零售毛利率必须稳守 19% 以上证明护城河没漏水；三是管理层必须继续真金白银派息和注销式回购，别再突然乱砸百亿去买看不懂的新业务！", "color": "bear"}], "grid_headers": ["买点档位（v5.2 法医唯一终版）", "港股价格（09618.HK）", "相对公允水位", "严苛 EV / 常态 OE", "常态 / 达产内生回报", "隐含 PB / TTM 股息率", "买方实战挂单纪律（单票上限 15%）"], "grid_rows": [["<b>🔥 第一档左侧破净重锤区</b>", "<b>≤ 91.62 港元</b>（-11.8%）", "≤ 66.0%", "≤ 8.22×（达产 ≤5.75×）", "<b>≥ 12.16% / ≥ 17.39%</b>", "<b>≤ 0.983× 破净</b> / ≥ 4.27%", "<b>🔥 击穿近 2 年 1.01× PB 铁底！</b>果断将剩余子弹打满至 <b>12%—15%</b> 上限"], ["<b>📍 今日实时现价坐标</b>", "<b>103.90 港元</b>（基准）", "<b>74.8%（二档中下沿）</b>", "<b>9.60×</b>（达产 6.71×）", "<b>10.42% / 14.90%</b>", "1.114× / <b>3.77%</b>", "<b>✅ 黄金分批建仓区！</b>现价分批建底仓 <b>5%—8%</b>（极严派可盯 v5.2b 98.67 港元）"], ["<b>✅ 第二档正常建仓上限</b>", "<b>115.22 港元</b>（+10.9%）", "83.0%（对齐金标）", "10.86×（达产 7.60×）", "9.21% / 13.17%", "1.236× / 3.40%", "稳过 7.50× 防双杀下闸；突破此线后停止新加仓，转入持股跟踪外卖减亏"], ["<b>⚖️ 法医终审公允中枢</b>", "<b>138.82 港元</b>（+33.6%）", "100.0%（基准锚）", "13.50×（达产 9.44×）", "7.41% / 10.59%", "1.489× / 2.82%", "拆骨 SOTP（135.4—138.8 港元）精准咬合，老股东安心拿稳吃回购分红"], ["<b>🚨 1.25× 高估止盈红线</b>", "<b>≥ 173.53 港元</b>（+67.0%）", "≥ 125.0%", "≥ 17.38×（达产 ≥12.16×）", "≤ 5.75% / ≤ 8.23%", "≥ 1.861× / ≤ 2.26%", "触发买方宪法 1.25× 高估止盈纪律，分批兑现外卖止血重估溢价"]], "grid_headers_plain": ["买点档位（v5.2 终极统一）", "港股价格（09618.HK）", "比合理价便宜多少", "主业真实回本年限", "一年真实内生回报", "到手股息率", "大白话挂单操作指南（上限 15%）"], "grid_rows_plain": [["<b>🔥 破净重锤抄底区</b>", "<b>91.62 港元以下</b>", "打 6.6 折以上（直接破净）", "<b>不到 8.2 年回本</b>", "<b>12.2% — 17.4% 以上</b>", "<b>4.27% 以上</b>", "比过去两年最便宜铁底还惨、直接跌破净资产！留好的子弹闭眼重锤打满 <b>12%—15%</b>！"], ["<b>📍 今天实时股价</b>", "<b>103.90 港元</b>", "<b>打 7.5 折（建仓区下沿）</b>", "<b>9.6 年回本</b>（止血后 6.7 年）", "<b>10.4% — 14.9%</b>", "<b>3.77%</b>（另加注销回购）", "<b>✅ 可以分批上车！</b>先分 2—3 批建 <b>5%—8% 底仓</b>，极度保守派可等再跌 5% 破 98.67 港元动手！"], ["<b>✅ 正常建仓上限</b>", "<b>115.22 港元</b>", "打 8.3 折", "10.9 年回本", "9.2% — 13.2%", "3.40%", "只要股价在 115.22 港元以下都属于合理安全买点；涨破这条线就停手不追高！"], ["<b>⚖️ 合理公允身价</b>", "<b>138.82 港元</b>", "公允基准价（+34% 空间）", "13.5 年回本", "7.4% — 10.6%", "2.82%", "扣完外卖年亏 200 亿和德国尾款后的实打实身价，老筹码安心持有等业绩修复！"], ["<b>🚨 偏贵止盈红线</b>", "<b>173.53 港元以上</b>", "贵出合理价 25% 以上", "超过 17.4 年回本", "5.8% 以下", "2.26% 以下", "涨过这条线市场情绪就过热了，果断分批止盈落袋为安！"]]}};
+const TOPICS = DATA.topics || [];
+const ROLES = DATA.roles || {};
+const MESSAGES = DATA.messages || [];
+const CLASH_CARDS = DATA.clash_cards || [];
+const UNBLIND = DATA.unblind || null;
+const GLOSSARY = DATA.glossary || [];
+
+const COLOR_MAP = {
+  host: 'var(--accent-host)', bull: 'var(--accent-bull)',
+  bear: 'var(--accent-bear)', judge: 'var(--accent-judge)', gold: 'var(--accent-gold)'
+};
+
+let currentTopic = 'all';
+let currentRole = 'all';
+let currentMode = DATA.default_mode || 'plain';
+let isUnblinded = false;
+
+function getText(obj, proKey, plainKey) {
+  if (currentMode === 'plain' && obj && obj[plainKey]) return obj[plainKey];
+  return (obj && obj[proKey]) || '';
+}
+
+function linkifyTerms(htmlStr) {
+  if (!htmlStr || !GLOSSARY.length) return htmlStr;
+  // Highlight known abbreviations/keywords safely outside HTML tags using placeholder tokens
+  // so later glossary rules NEVER match inside an earlier rule's title="..." attribute!
+  const rules = [];
+  GLOSSARY.forEach(g => {
+    const keys = (g.match || [g.key]).filter(k => k && k.length >= 2);
+    keys.forEach(k => rules.push({ k, key: g.key, tip: g.term + '：' + g.plain }));
+  });
+  rules.sort((a, b) => b.k.length - a.k.length);
+  const parts = htmlStr.split(/(<[^>]+>)/g);
+  for (let i = 0; i < parts.length; i += 2) {
+    let seg = parts[i];
+    if (!seg) continue;
+    const replaced = new Set();
+    const tokens = [];
+    for (const r of rules) {
+      if (replaced.has(r.key)) continue;
+      const esc = r.k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(esc);
+      if (re.test(seg)) {
+        const safeTip = r.tip.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeKey = String(r.key).replace(/'/g, "\\'");
+        seg = seg.replace(re, (m) => {
+          const idx = tokens.length;
+          tokens.push(`<span class="term-link" title="${safeTip}" onclick="jumpToTerm('${safeKey}')">${m}</span>`);
+          return `\u0000T${idx}\u0000`;
+        });
+        replaced.add(r.key);
+      }
+    }
+    if (tokens.length) {
+      seg = seg.replace(/\u0000T(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
+    }
+    parts[i] = seg;
+  }
+  return parts.join('');
+}
+
+function renderModeUI() {
+  const bp = document.getElementById('btnModePlain');
+  const bpro = document.getElementById('btnModePro');
+  bp.className = 'mode-btn' + (currentMode === 'plain' ? ' active-plain' : '');
+  bpro.className = 'mode-btn' + (currentMode === 'pro' ? ' active-pro' : '');
+  const tip = document.getElementById('stageTip');
+  if (currentMode === 'plain') {
+    tip.innerHTML = `<span class="mode-pill-banner plain">🐣 当前：小白大白话版</span> 零生僻英文缩写，像听投资老友开会一样秒懂！想看精确公式可随时点顶部切 <b>🎓 专业硬核版</b>，点虚线词秒查右侧词典。`;
+  } else {
+    tip.innerHTML = `<span class="mode-pill-banner pro">🎓 当前：专业硬核版</span> 保留完整财报科目、附注页码与 DCF/EV 算式（所有缩写已注中文）。点击气泡顶部<b>「↩ 引用原话」</b>直跳定位，点击虚线词秒查右侧词典！`;
+  }
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  renderModeUI();
+  renderConvergence();
+  renderChat();
+  renderMatrix();
+}
+
+function renderRoster() {
+  const keys = Object.keys(ROLES);
+  const el = document.getElementById('rosterStrip');
+  el.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">群成员筛选：</span>`
+    + `<span class="member-chip ${currentRole==='all'?'selected':''}" data-role="all" onclick="filterRole('all')">👥 全部 (${keys.length})</span>`
+    + keys.map(k => {
+        const r = ROLES[k];
+        return `<span class="member-chip ${currentRole===k?'selected':''}" data-role="${k}" onclick="filterRole('${k}')"><i class="dot dot-${r.cls}"></i>${r.avatar} ${r.name} (${r.model})</span>`;
+      }).join('');
+}
+
+function renderConvergence() {
+  const el = document.getElementById('convList');
+  el.innerHTML = (DATA.convergence || []).map(item => {
+    const lbl = (currentMode === 'plain' && item.label_plain) ? item.label_plain : item.label;
+    const val = (currentMode === 'plain' && item.value_plain) ? item.value_plain : item.value;
+    return `<div class="conv-row"><span class="conv-label">${lbl}</span><span class="conv-val" style="color:${COLOR_MAP[item.color]||'var(--text-primary)'};">${val}</span></div>`;
+  }).join('');
+}
+
+function renderTopics() {
+  document.getElementById('topicList').innerHTML = TOPICS.map(t => {
+    const cnt = t.id === 'all' ? MESSAGES.length : MESSAGES.filter(m => m.topic === t.id).length;
+    return `<button class="topic-btn ${currentTopic===t.id?'active':''}" onclick="filterTopic('${t.id}')">
+      <span>${t.icon||''} ${t.name}</span>
+      <span style="display:flex;align-items:center;gap:4px;">
+        ${t.badge ? `<span class="topic-status">${t.badge}</span>` : ''}
+        <span class="topic-count">${cnt}</span>
+      </span>
+    </button>`;
+  }).join('');
+}
+
+function renderGlossary() {
+  const q = (document.getElementById('glossarySearch').value || '').trim().toLowerCase();
+  const list = GLOSSARY.filter(g =>
+    !q || (g.term + ' ' + g.key + ' ' + g.plain + ' ' + (g.usage||'')).toLowerCase().includes(q)
+  );
+  document.getElementById('glossaryList').innerHTML = list.map(g => `
+    <div class="g-card" id="term-${g.key}">
+      <div class="g-term">📘 ${g.term}</div>
+      <div class="g-plain">${g.plain}</div>
+      ${g.usage ? `<div class="g-usage">🎯 实战用法：${g.usage}</div>` : ''}
+    </div>
+  `).join('') || `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">未找到匹配术语</div>`;
+}
+
+function toggleGlossary() {
+  const layout = document.getElementById('mainLayout');
+  const side = document.getElementById('glossarySidebar');
+  if (window.innerWidth <= 1200) {
+    side.classList.toggle('drawer-open');
+  } else {
+    layout.classList.toggle('hide-glossary');
+  }
+}
+
+function jumpToTerm(key) {
+  const layout = document.getElementById('mainLayout');
+  const side = document.getElementById('glossarySidebar');
+  if (window.innerWidth <= 1200) {
+    side.classList.add('drawer-open');
+  } else {
+    layout.classList.remove('hide-glossary');
+  }
+  const search = document.getElementById('glossarySearch');
+  if (search && search.value) { search.value = ''; renderGlossary(); }
+  const card = document.getElementById('term-' + key);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash-term');
+    void card.offsetWidth;
+    card.classList.add('flash-term');
+    setTimeout(() => card.classList.remove('flash-term'), 2400);
+  }
+}
+
+function buildUnblindHTML() {
+  if (!UNBLIND) return '';
+  const statsArr = (currentMode === 'plain' && UNBLIND.stats_plain) ? UNBLIND.stats_plain : (UNBLIND.stats || []);
+  const statsHtml = statsArr.map(s =>
+    `<div class="stat-card"><div class="stat-k">${s.k}</div><div class="stat-v" style="color:${COLOR_MAP[s.color]||'var(--text-primary)'};">${s.v}</div></div>`
+  ).join('');
+  const hdrs = (currentMode === 'plain' && UNBLIND.grid_headers_plain) ? UNBLIND.grid_headers_plain : UNBLIND.grid_headers;
+  const rows = (currentMode === 'plain' && UNBLIND.grid_rows_plain) ? UNBLIND.grid_rows_plain : UNBLIND.grid_rows;
+  const tblHtml = (hdrs && rows)
+    ? `<table class="mini-table" style="margin-top:10px;"><thead><tr>${hdrs.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')
+      + `</tbody></table>` : '';
+  return `<div class="unblind-box">
+    <div class="unblind-sealed" id="unblindSealed" style="display:${isUnblinded?'none':'block'};">
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">${UNBLIND.sealed_title||'🔒 实时股价信封已封存'}</div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">${getText(UNBLIND, 'sealed_desc', 'sealed_desc_plain')}</div>
+      <button class="btn btn-gold" onclick="doUnblind()" style="padding:8px 18px;font-size:13.5px;">🔓 拆封现价 · 揭盲对照挂单网</button>
+    </div>
+    <div class="unblind-content ${isUnblinded?'open':''}" id="unblindContent">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:15px;color:var(--accent-gold);">${UNBLIND.header_title||''}</span>
+        ${UNBLIND.header_badge ? `<span class="act-tag act-concede">${UNBLIND.header_badge}</span>` : ''}
+      </div>
+      <div class="grid-cards">${statsHtml}</div>
+      ${tblHtml}
+    </div>
+  </div>`;
+}
+
+function renderChat() {
+  const container = document.getElementById('chatView');
+  const filtered = MESSAGES.filter(m =>
+    (currentTopic === 'all' || m.topic === currentTopic) &&
+    (currentRole === 'all' || m.role === currentRole)
+  );
+  document.getElementById('msgCounter').textContent = `当前显示 ${filtered.length} / ${MESSAGES.length} 条发言`;
+  let out = '', lastRound = '';
+  filtered.forEach(m => {
+    const rTitle = getText(m, 'round', 'round_plain');
+    if (rTitle && rTitle !== lastRound && currentTopic === 'all' && currentRole === 'all') {
+      out += `<div class="round-divider"><span class="round-pill">${rTitle}</span></div>`;
+      lastRound = rTitle;
+    }
+    const r = ROLES[m.role] || { name: m.role, model: '', avatar: '💬', cls: 'host', side: 'left' };
+    const tObj = TOPICS.find(t => t.id === m.topic);
+    let quoteHtml = '';
+    if (m.replyTo) {
+      const target = MESSAGES.find(x => x.id === m.replyTo);
+      if (target) {
+        const tr = ROLES[target.role] || { avatar: '', name: target.role };
+        const plain = getText(target, 'text', 'plain').replace(/<[^>]+>/g, '');
+        const snippet = plain.length > 56 ? plain.slice(0, 56) + '…' : plain;
+        quoteHtml = `<div class="quote-box" onclick="jumpToMsg('${target.id}')"><div class="quote-head"><span>↩ 回复 ${tr.avatar} ${tr.name} (${target.id})</span><span class="quote-jump">定位原话 ↗</span></div><div>${snippet}</div></div>`;
+      }
+    }
+    const tblObj = (currentMode === 'plain' && m.table_plain) ? m.table_plain : m.table;
+    let tableHtml = '';
+    if (tblObj) {
+      tableHtml = `<table class="mini-table"><thead><tr>${tblObj.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+        + tblObj.rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+    }
+    let citesHtml = '';
+    if ((m.cites && m.cites.length) || m.impact) {
+      const impText = m.impact ? getText(m.impact, 'text', 'plain') : '';
+      citesHtml = `<div class="cite-row">`
+        + (m.cites || []).map(c => `<span class="cite-chip">${c}</span>`).join('')
+        + (m.impact ? `<span class="impact-chip ${m.impact.pos?'pos':''}">${impText}</span>` : '')
+        + `</div>`;
+    }
+    const bodyHtml = linkifyTerms(getText(m, 'text', 'plain'));
+    out += `<div class="msg-row ${r.side==='right'?'side-right':''}" id="msg-${m.id}">
+      <div class="avatar av-${r.cls}">${r.avatar}</div>
+      <div class="msg-body-wrap">
+        <div class="msg-meta">
+          <span class="sender-name">${r.name}</span>
+          <span class="model-tag">${r.model}</span>
+          ${m.act ? `<span class="act-tag ${m.act.cls}">${m.act.text}</span>` : ''}
+          ${tObj ? `<span class="topic-tag-mini" onclick="filterTopic('${m.topic}')">${tObj.icon||''} ${tObj.name.split('·')[0].trim()}</span>` : ''}
+          <span class="msg-id">${m.id} · ${m.time||''}</span>
+        </div>
+        <div class="bubble bubble-${r.cls}" id="bubble-${m.id}">
+          ${quoteHtml}<div>${bodyHtml}</div>${tableHtml}${m.isUnblindBox?buildUnblindHTML():''}${citesHtml}
+        </div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = out || `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">当前筛选条件下暂无发言。</div>`;
+}
+
+function renderMatrix() {
+  const el = document.getElementById('matrixView');
+  const cards = (currentTopic === 'all' || !CLASH_CARDS.some(c => c.topic === currentTopic))
+    ? CLASH_CARDS : CLASH_CARDS.filter(c => c.topic === currentTopic);
+  el.innerHTML = cards.map(c => `<div class="clash-card">
+    <div class="clash-header">
+      <span class="clash-title">${getText(c, 'title', 'title_plain')}</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="act-tag act-verdict">${c.verdictBadge}</span>
+        <button class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="viewTopicInChat('${c.topic}')">💬 回群聊看原话</button>
+      </div>
+    </div>
+    <div class="clash-grid">
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-bear);">🐻 空头亮刺</div><div>${linkifyTerms(getText(c, 'bear', 'bear_plain'))}</div></div>
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-bull);">🐂 多头反杀/认领</div><div>${linkifyTerms(getText(c, 'bull', 'bull_plain'))}</div></div>
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-host);">🔄 核验补刀 / 撤回</div><div>${linkifyTerms(getText(c, 'rebuttal', 'rebuttal_plain'))}</div></div>
+    </div>
+    <div class="clash-verdict">${linkifyTerms(getText(c, 'judge', 'judge_plain'))}</div>
+  </div>`).join('');
+}
+
+function filterTopic(tid) { currentTopic = tid; renderTopics(); renderChat(); renderMatrix(); }
+function filterRole(role) { currentRole = role; renderRoster(); renderChat(); }
+function switchView(v) {
+  document.getElementById('btnChatView').classList.toggle('active', v === 'chat');
+  document.getElementById('btnMatrixView').classList.toggle('active', v === 'matrix');
+  document.getElementById('chatView').classList.toggle('hidden', v !== 'chat');
+  document.getElementById('matrixView').classList.toggle('active', v === 'matrix');
+}
+function viewTopicInChat(tid) { switchView('chat'); filterRole('all'); filterTopic(tid); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function jumpToMsg(id) {
+  let target = document.getElementById('msg-' + id);
+  if (!target) { currentTopic = 'all'; currentRole = 'all'; renderRoster(); renderTopics(); renderChat(); target = document.getElementById('msg-' + id); }
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const b = document.getElementById('bubble-' + id);
+    if (b) { b.classList.remove('flash-highlight'); void b.offsetWidth; b.classList.add('flash-highlight'); setTimeout(() => b.classList.remove('flash-highlight'), 2200); }
+  }
+}
+function doUnblind() { isUnblinded = true; const s = document.getElementById('unblindSealed'), c = document.getElementById('unblindContent'); if (s) s.style.display = 'none'; if (c) c.classList.add('open'); }
+function jumpAndUnblind() {
+  switchView('chat'); isUnblinded = true; currentTopic = 'all'; currentRole = 'all';
+  renderRoster(); renderTopics(); renderChat();
+  const ub = MESSAGES.find(m => m.isUnblindBox);
+  if (ub) setTimeout(() => jumpToMsg(ub.id), 60);
+}
+function toggleTheme() {
+  const h = document.documentElement, n = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  h.setAttribute('data-theme', n); document.getElementById('btnTheme').textContent = n === 'dark' ? '☀️ 浅色' : '🌙 深色';
+}
+
+renderModeUI(); renderRoster(); renderConvergence(); renderTopics(); renderGlossary(); renderChat(); renderMatrix();
+</script>
+</body>
+</html>
