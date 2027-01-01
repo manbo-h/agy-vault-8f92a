@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>💬 TCL中环（002129.SZ）投委会群聊辩论剧场</title>
+<style>
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --bg-card-hover: #eef2f7;
+    --bg-bubble-host: #eff6ff;
+    --bg-bubble-bull: #ecfdf5;
+    --bg-bubble-bear: #fff1f2;
+    --bg-bubble-judge: #faf5ff;
+    --border-subtle: rgba(15, 23, 42, 0.10);
+    --border-strong: rgba(15, 23, 42, 0.20);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-host: #0284c7;
+    --accent-bull: #059669;
+    --accent-bear: #e11d48;
+    --accent-judge: #7c3aed;
+    --accent-gold: #d97706;
+    --quote-bg: rgba(15, 23, 42, 0.055);
+    --pill-bg: #e2e8f0;
+    --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --highlight-ring: #f59e0b;
+  }
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #1e293b;
+    --bg-card-hover: #273549;
+    --bg-bubble-host: #172554;
+    --bg-bubble-bull: #052e2b;
+    --bg-bubble-bear: #33131c;
+    --bg-bubble-judge: #251a3f;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.30);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-host: #38bdf8;
+    --accent-bull: #34d399;
+    --accent-bear: #fb7185;
+    --accent-judge: #c084fc;
+    --accent-gold: #fbbf24;
+    --quote-bg: rgba(15, 23, 42, 0.55);
+    --pill-bg: rgba(30, 41, 59, 0.85);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --highlight-ring: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-app); color: var(--text-primary);
+    line-height: 1.66; -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px); padding: 11px 18px; box-shadow: var(--shadow-lg);
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .group-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .group-title { font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(2, 132, 199, 0.14); color: var(--accent-host); border: 1px solid rgba(2, 132, 199, 0.30);
+  }
+  .group-sub { font-size: 12px; color: var(--text-secondary); }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  /* 双模式切换胶囊（核心亮点） */
+  .mode-switch {
+    display: inline-flex; padding: 3px; border-radius: 11px;
+    background: var(--bg-card); border: 1.5px solid var(--accent-host); gap: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-secondary);
+    padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .mode-btn.active-plain { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.30); }
+  .mode-btn.active-pro { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.30); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+  .btn.active { background: var(--accent-host); color: #fff; border-color: var(--accent-host); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: transparent; }
+  .btn-gold:hover { filter: brightness(1.08); }
+
+  .roster-strip {
+    max-width: 1480px; margin: 8px auto 0;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding-top: 8px; border-top: 1px dashed var(--border-subtle);
+  }
+  .member-chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 10px;
+    border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+    color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+  }
+  .member-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .member-chip.selected { border-color: var(--accent-gold); color: var(--text-primary); box-shadow: 0 0 0 1px var(--accent-gold); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-host { background: var(--accent-host); } .dot-bull { background: var(--accent-bull); }
+  .dot-bear { background: var(--accent-bear); } .dot-judge { background: var(--accent-judge); }
+
+  /* 三栏自适应布局：左导航 + 中间群聊 + 右侧术语白话栏 */
+  .layout {
+    max-width: 1480px; margin: 16px auto 40px; padding: 0 16px;
+    display: grid; grid-template-columns: 255px minmax(0, 1fr) 290px; gap: 16px; align-items: start;
+  }
+  .layout.hide-glossary { grid-template-columns: 255px minmax(0, 1fr); }
+  .layout.hide-glossary .glossary-sidebar { display: none; }
+  @media (max-width: 1200px) {
+    .layout { grid-template-columns: 245px minmax(0, 1fr); }
+    .glossary-sidebar {
+      position: fixed !important; right: 16px; bottom: 16px; top: auto !important; z-index: 200;
+      width: min(360px, calc(100vw - 32px)); max-height: 70vh; box-shadow: 0 16px 48px rgba(0,0,0,0.32);
+      display: none;
+    }
+    .glossary-sidebar.drawer-open { display: flex !important; }
+  }
+  @media (max-width: 900px) {
+    .layout, .layout.hide-glossary { grid-template-columns: 1fr; }
+    .sidebar { position: static !important; }
+  }
+
+  .sidebar, .glossary-sidebar {
+    position: sticky; top: 118px; background: var(--bg-panel); border: 1px solid var(--border-subtle);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    max-height: calc(100vh - 134px); overflow-y: auto;
+  }
+  .side-title {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.03em; color: var(--text-muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .topic-list { display: flex; flex-direction: column; gap: 5px; }
+  .topic-btn {
+    text-align: left; width: 100%; border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+    padding: 7px 9px; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .topic-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topic-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+  .topic-btn.active { background: rgba(2, 132, 199, 0.12); color: var(--accent-host); border-color: rgba(2, 132, 199, 0.35); }
+  .topic-count { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--pill-bg); color: var(--text-secondary); font-weight: 700; }
+  .topic-status { font-size: 10.5px; white-space: nowrap; }
+  .convergence-box { background: var(--bg-card); border-radius: 11px; padding: 10px; border: 1px solid var(--border-subtle); font-size: 12px; }
+  .conv-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--border-subtle); gap: 6px; }
+  .conv-row:last-child { border-bottom: none; }
+  .conv-label { color: var(--text-secondary); font-size: 11.5px; }
+  .conv-val { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; font-size: 11.5px; }
+
+  /* 术语注解侧边栏样式 */
+  .glossary-search {
+    width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+    background: var(--bg-card); color: var(--text-primary); font-size: 12.5px; outline: none;
+  }
+  .glossary-search:focus { border-color: var(--accent-host); }
+  .glossary-list { display: flex; flex-direction: column; gap: 8px; }
+  .g-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+    padding: 9px 10px; font-size: 12px; transition: all 0.22s ease; cursor: pointer;
+  }
+  .g-card:hover { border-color: var(--accent-host); }
+  .g-card.flash-term { border-color: var(--accent-gold); box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.10); }
+  .g-term { font-weight: 800; font-size: 12.5px; color: var(--accent-host); margin-bottom: 3px; }
+  .g-plain { color: var(--text-primary); line-height: 1.55; }
+  .g-usage { margin-top: 4px; font-size: 11px; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 4px; }
+
+  /* 正文内联可点击术语胶囊 */
+  .term-link {
+    border-bottom: 1.5px dashed var(--accent-host); cursor: help; font-weight: 700;
+    color: inherit; padding: 0 1px; border-radius: 3px; transition: background 0.15s;
+  }
+  .term-link:hover { background: rgba(2, 132, 199, 0.14); }
+
+  .chat-stage { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px 18px 28px; min-height: 75vh; }
+  .stage-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 10px 13px; border-radius: 11px; margin-bottom: 16px;
+    background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 12.5px; color: var(--text-secondary);
+  }
+  .mode-pill-banner {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px;
+  }
+  .mode-pill-banner.plain { background: rgba(16, 185, 129, 0.15); color: #059669; }
+  .mode-pill-banner.pro { background: rgba(99, 102, 241, 0.15); color: #4f46e5; }
+  [data-theme="dark"] .mode-pill-banner.plain { color: #34d399; }
+  [data-theme="dark"] .mode-pill-banner.pro { color: #a5b4fc; }
+
+  .round-divider { display: flex; align-items: center; gap: 10px; margin: 22px 0 14px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+  .round-divider::before, .round-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+  .round-pill { padding: 3px 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-primary); }
+  .msg-row { display: flex; gap: 11px; margin-bottom: 14px; align-items: flex-start; scroll-margin-top: 140px; }
+  .msg-row.side-right { flex-direction: row-reverse; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; user-select: none; border: 1px solid var(--border-strong);
+  }
+  .av-host { background: rgba(56, 189, 248, 0.16); } .av-bull { background: rgba(52, 211, 153, 0.16); }
+  .av-bear { background: rgba(251, 113, 133, 0.16); } .av-judge { background: rgba(192, 132, 252, 0.16); }
+  .msg-body-wrap { max-width: 84%; min-width: 240px; display: flex; flex-direction: column; gap: 4px; }
+  @media (max-width: 680px) { .msg-body-wrap { max-width: 89%; } }
+  .msg-row.side-right .msg-body-wrap { align-items: flex-end; }
+  .msg-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-secondary); padding: 0 2px; }
+  .msg-row.side-right .msg-meta { flex-direction: row-reverse; }
+  .sender-name { font-weight: 800; color: var(--text-primary); }
+  .model-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted); }
+  .msg-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--text-muted); }
+  .act-tag { font-size: 10.5px; font-weight: 800; padding: 1.5px 7px; border-radius: 6px; }
+  .act-attack { background: rgba(244, 63, 94, 0.14); color: #be123c; border: 1px solid rgba(244, 63, 94, 0.30); }
+  .act-defend { background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(16, 185, 129, 0.30); }
+  .act-concede { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.30); }
+  .act-withdraw { background: rgba(2, 132, 199, 0.14); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.30); }
+  .act-verdict { background: rgba(124, 58, 237, 0.14); color: #6d28d9; border: 1px solid rgba(124, 58, 237, 0.32); }
+  .act-system { background: rgba(100, 116, 139, 0.14); color: var(--text-secondary); }
+  [data-theme="dark"] .act-attack { color: #fb7185; } [data-theme="dark"] .act-defend { color: #34d399; }
+  [data-theme="dark"] .act-concede { color: #fbbf24; } [data-theme="dark"] .act-withdraw { color: #38bdf8; }
+  [data-theme="dark"] .act-verdict { color: #d8b4fe; }
+  .bubble { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-subtle); font-size: 14px; width: 100%; transition: box-shadow 0.25s, border-color 0.25s; }
+  .bubble-host { background: var(--bg-bubble-host); border-color: rgba(2, 132, 199, 0.24); }
+  .bubble-bull { background: var(--bg-bubble-bull); border-color: rgba(5, 150, 105, 0.26); border-top-left-radius: 4px; }
+  .bubble-bear { background: var(--bg-bubble-bear); border-color: rgba(225, 29, 72, 0.24); border-top-right-radius: 4px; }
+  .bubble-judge { background: var(--bg-bubble-judge); border-color: rgba(124, 58, 237, 0.28); }
+  .bubble.flash-highlight { box-shadow: 0 0 0 3px var(--highlight-ring), 0 0 24px rgba(251, 191, 36, 0.35); border-color: var(--highlight-ring); }
+  .quote-box { background: var(--quote-bg); border-left: 3px solid var(--accent-gold); border-radius: 7px; padding: 6px 9px; margin-bottom: 8px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+  .quote-box:hover { filter: brightness(0.96); }
+  .quote-head { font-weight: 700; color: var(--text-primary); font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .quote-jump { font-size: 10.5px; color: var(--accent-host); font-weight: 600; }
+  .num { display: inline-block; padding: 0 5px; border-radius: 5px; background: rgba(217, 119, 6, 0.12); color: #b45309; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; }
+  [data-theme="dark"] .num { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+  .cite-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cite-chip { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--quote-bg); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-weight: 600; }
+  .impact-chip { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 800; background: rgba(244, 63, 94, 0.14); color: #be123c; }
+  .impact-chip.pos { background: rgba(16, 185, 129, 0.14); color: #047857; }
+  [data-theme="dark"] .impact-chip { color: #fb7185; } [data-theme="dark"] .impact-chip.pos { color: #34d399; }
+  .topic-tag-mini { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: rgba(2, 132, 199, 0.10); color: var(--accent-host); cursor: pointer; font-weight: 700; }
+  .mini-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; background: var(--quote-bg); border-radius: 8px; overflow: hidden; }
+  .mini-table th, .mini-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+  .mini-table th { color: var(--text-muted); font-weight: 700; font-size: 11px; }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .unblind-box { margin-top: 10px; border-radius: 12px; padding: 14px; border: 1.5px dashed var(--accent-gold); background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(56, 189, 248, 0.08)); }
+  .unblind-sealed { text-align: center; padding: 14px 10px; }
+  .unblind-content { display: none; } .unblind-content.open { display: block; animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 9px 10px; }
+  .stat-k { font-size: 11px; color: var(--text-muted); } .stat-v { font-size: 15.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .matrix-view { display: none; flex-direction: column; gap: 16px; } .matrix-view.active { display: flex; }
+  .chat-view.hidden { display: none; }
+  .clash-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; }
+  .clash-header { padding: 12px 16px; background: var(--quote-bg); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .clash-title { font-weight: 800; font-size: 14.5px; }
+  .clash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; }
+  @media (max-width: 820px) { .clash-grid { grid-template-columns: 1fr; } }
+  .clash-col { background: var(--bg-panel); border-radius: 10px; padding: 11px; border: 1px solid var(--border-subtle); font-size: 13px; }
+  .clash-col-head { font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+  .clash-verdict { margin: 0 14px 14px; padding: 10px 13px; border-radius: 10px; background: var(--bg-bubble-judge); border: 1px solid rgba(124, 58, 237, 0.30); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="group-title-wrap">
+      <div class="group-title">
+        <span>⚖️ TCL中环（002129.SZ）投委会红蓝辩论群 (5)</span>
+        <span class="group-badge">2.2版 跨模型物理双盲 × Carbon 法医对齐 v5.2 唯一终版</span>
+      </div>
+      <div class="group-sub">527亿重债吞噬光伏底盘并穿透中环领先，双轨0.00元闭合定锚1.71元，现价7.06元深度高估严禁追高</div>
+    </div>
+    <div class="top-actions">
+      <a href="./index.html" class="btn">← 书架</a>
+      <div class="mode-switch" title="一键切换大白话小白版与专业硬核版">
+        <button class="mode-btn" id="btnModePlain" onclick="switchMode('plain')">🐣 小白大白话</button>
+        <button class="mode-btn" id="btnModePro" onclick="switchMode('pro')">🎓 专业硬核版</button>
+      </div>
+      <button class="btn active" id="btnChatView" onclick="switchView('chat')">💬 群聊实景</button>
+      <button class="btn" id="btnMatrixView" onclick="switchView('matrix')">⚔️ 议题对质表</button>
+      <button class="btn btn-gold" onclick="jumpAndUnblind()">🔓 揭盲看现价</button>
+      <button class="btn" id="btnGlossary" onclick="toggleGlossary()">📖 术语词典</button>
+      <button class="btn" id="btnTheme" onclick="toggleTheme()">🌙 深色</button>
+    </div>
+  </div>
+  <div class="roster-strip" id="rosterStrip"></div>
+</header>
+
+<div class="layout" id="mainLayout">
+  <aside class="sidebar">
+    <div>
+      <div class="side-title">
+        <span>📌 按议题追踪（一一对应）</span>
+        <span style="font-weight:600;color:var(--accent-host);cursor:pointer;" onclick="filterTopic('all')">重置</span>
+      </div>
+      <div class="topic-list" id="topicList"></div>
+    </div>
+    <div class="convergence-box">
+      <div class="side-title" style="margin-bottom:8px;"><span>📊 盲定数字收敛轨迹</span></div>
+      <div id="convList"></div>
+    </div>
+  </aside>
+
+  <main class="chat-stage">
+    <div class="stage-banner">
+      <span id="stageTip"></span>
+      <span id="msgCounter" style="font-weight:700;color:var(--accent-host);"></span>
+    </div>
+    <div class="chat-view" id="chatView"></div>
+    <div class="matrix-view" id="matrixView"></div>
+  </main>
+
+  <aside class="glossary-sidebar" id="glossarySidebar">
+    <div class="side-title">
+      <span>📖 术语大白话小词典</span>
+      <span style="font-size:11px;cursor:pointer;color:var(--accent-host);" onclick="toggleGlossary()">收起 ✕</span>
+    </div>
+    <input class="glossary-search" id="glossarySearch" type="text" placeholder="🔍 搜缩写或中文（如 DCF、保理、OE）…" oninput="renderGlossary()">
+    <div class="glossary-list" id="glossaryList"></div>
+  </aside>
+</div>
+
+<script>
+const DATA = {"company": "TCL中环", "code": "002129.SZ", "date": "2027-01-01", "default_mode": "plain", "badge": "2.2版 跨模型物理双盲 × Carbon 法医对齐 v5.2 唯一终版", "subtitle": "527亿重债吞噬光伏底盘并穿透中环领先，双轨0.00元闭合定锚1.71元，现价7.06元深度高估严禁追高", "roles": {"host": {"name": "投委会主席", "model": "宿主中枢", "avatar": "🎙️", "cls": "host", "side": "left"}, "bull": {"name": "多头猎手（林奇）", "model": "Gemini 4 Neon", "avatar": "🐂", "cls": "bull", "side": "left"}, "bear": {"name": "做空审计官", "model": "Claude Opus 5.5", "avatar": "🐻", "cls": "bear", "side": "right"}, "judge": {"name": "安全边际裁判（马克斯）", "model": "Gemini 4 Carbon", "avatar": "⚖️", "cls": "judge", "side": "left"}, "forensic": {"name": "法医对账官（Carbon）", "model": "Gemini 4 Carbon", "avatar": "🔬", "cls": "judge", "side": "left"}}, "convergence": [{"label": "Flow B 初审（v5.0）", "label_plain": "初审摸底（零剧透）", "value": "净债 +533.67亿 / 稳态OE 24.88亿 → 1.85元", "value_plain": "净负债 533.7亿 / 稳态赚 24.9亿 → 估值 1.85元", "color": "judge"}, {"label": "多头 R1 立论（林奇）", "label_plain": "多头开局叫板", "value": "净债 +491.0亿 / 稳态OE 37.1亿 → 6.40元", "value_plain": "净负债 491亿 / 稳态赚 37.1亿 → 叫价 6.40元", "color": "bull"}, {"label": "空头 R1—R2.5 连续暴击", "label_plain": "空头连环挑刺砍价", "value": "净债 +507.0亿 / 稳态OE 21.7亿 → 2.28元", "value_plain": "净负债 507亿 / 稳态赚 21.7亿 → 砍到 2.28元", "color": "bear"}, {"label": "多头 R2—R2.5 认伤纠偏", "label_plain": "多头认错退让重算", "value": "净债 +505.3亿 / 稳态OE 29.4亿 → 4.05元", "value_plain": "净负债 505.3亿 / 稳态赚 29.4亿 → 退至 4.05元", "color": "bull"}, {"label": "裁判 R3 落锤（Swarm v5.1）", "label_plain": "投委裁判初锤定价", "value": "净债 +509.4亿 / 稳态OE 26.8亿 → 3.30元", "value_plain": "净负债 509.4亿 / 稳态赚 26.8亿 → 初定 3.30元", "color": "judge"}, {"label": "法医终审对齐（v5.2 唯一终版）", "label_plain": "法医查账终审锁死", "value": "净债 +527.36亿 / 稳态OE 26.97亿 → 1.71元", "value_plain": "净负债 527.4亿 / 稳态赚 27.0亿 → 锁死 1.71元", "color": "judge"}], "topics": [{"id": "all", "icon": "💬", "name": "全部发言", "badge": "14条"}, {"id": "t1", "icon": "🏗️", "name": "折旧与光伏盈利底", "badge": "维持开支"}, {"id": "t2", "icon": "💣", "name": "重债与担保穿透", "badge": "一道资不抵债"}, {"id": "t3", "icon": "💎", "name": "半导体明珠定价", "badge": "中环领先"}, {"id": "t4", "icon": "🔬", "name": "法医终校与揭盲", "badge": "1.71元终锚"}], "glossary": [{"key": "steady_oe", "term": "常态自由盈余（steady_oe / OE）", "plain": "扣掉每年修机器、换旧设备的必要花销后，这家公司正常年份「真正能装进股东口袋的纯现金利润」。就像开饭店，营业额扣掉房租水电食材和换新灶台的钱，年底能随便提现分红的那笔钱。", "usage": "买方估值最核心的分子，比账面净利润更真实，不怕会计做账粉饰。"}, {"key": "full_oe", "term": "达产自由盈余（full_oe）", "plain": "公司手里正在盖的新工厂、新产线全部建好并正常运转后，未来每年能装进股东口袋的纯现金利润。", "usage": "用来衡量公司未来 2–3 年扩产落地后的成长弹性，但必须同步扣除建厂还要花的钱（防白嫖）。"}, {"key": "ev_delta", "term": "净现金调整额（ev_delta）与真实企业价值（True EV）", "plain": "买下一整家公司的真实净成本 = 股票总市值 + 欠别人的真债 - 账上闲置可随便花的现金。如果账上闲钱比欠债多（净现金），ev_delta 就是负数，相当于你买房子发现屋里保险柜自带一箱现金，实际买价更便宜。", "usage": "估值核心分母；反向保理、少数股东份额、受限保证金全在这儿挤干水分。"}, {"key": "OCF", "term": "经营现金流（OCF）", "plain": "公司靠卖产品真正收进银行卡的现金，减去买原料发工资付出去的现金。利润表可能只是“打了白条”，经营现金流才是真金白银进账。", "usage": "检验利润含金量的照妖镜；若单季骤降要查是客户欠账（真恶化）还是主动给供应商提前结账（假警报）。"}, {"key": "FCF", "term": "自由现金流（FCF）", "plain": "经营赚进来的现金（OCF），再扣掉盖新厂、买新设备花的钱（CapEx）之后还剩的余钱。正数说明自己养活自己还有结余，负数说明还在烧钱或借钱扩张。", "usage": "判断企业是“印钞机”还是“吞金兽”的硬标准。"}, {"key": "CapEx", "term": "资本开支（CapEx）", "plain": "公司盖厂房、买生产线、买矿权这类大件固定资产花的钱。分为「维持性 CapEx」（给老产线修修补补保饭碗）和「扩张性 CapEx」（盖新厂抢增量）。", "usage": "算常态盈余必须扣维持性开支；算未来达产利润必须把剩余扩张开支从现金里扣干净。"}, {"key": "DCF", "term": "未来现金流折现估值（DCF）", "plain": "把公司未来十几年每年能赚到的真现金，按你要求的年化回报率（比如 9%）折算成今天的钱加总，算出这家公司“理论上今天值多少钱”。", "usage": "价值投资的锚定器；两阶段 DCF 会把前 3–4 年扩产爬坡期和后面的平稳永续期分开精算。"}, {"key": "RONIC", "term": "新投入资本回报率（RONIC）与再投资扣减（1 - g/RONIC）", "plain": "公司想让利润以后每年继续长 3%（g），就得每年从利润里留一部分钱继续买设备建新线，不能 100% 全分红！如果新砸 100 块每年能多赚 30 块（RONIC=30%），想每年多赚 3%，就得扣掉 3%÷30%=10% 的利润拿去再投资。", "usage": "防止估值拍高：如果忘了扣 (1 - g/RONIC)，就等于幻想公司“一分钱不投、利润凭空永续增长”。"}, {"key": "Ke", "term": "股东要求年化回报率（Ke）", "plain": "买这家公司股票，你心里要求的最低年化复合收益门槛（通常在无风险国债利率 1.6%–1.9% 上加 7% 左右风险补偿，定在 9% 左右）。", "usage": "门槛定得越高，算出来的公允股价就越保守、安全垫越厚。"}, {"key": "NPV", "term": "净现值（NPV）", "plain": "一个扩产项目未来所有赚回来的钱折算到今天，减去你要掏出去的建厂成本。NPV 大于 0 说明扩产是在给股东创造超额财富，不能当零价值忽略。", "usage": "检验高回报扩产项目（如 764 GWh 新产线）究竟值不值钱。"}, {"key": "反向保理", "term": "反向保理 / 融单（供应链金融类债）", "plain": "公司欠供应商货款先不直接付，开一张“无条件必须兑付的欠条”，供应商拿去银行提前变现拿走现金。到期时公司必须铁打不动还钱给银行，本质上就是披着应付账款外衣的“变相短期银行贷款”。", "usage": "做空法医必查科目！必须从账上净现金里扣掉，才不会把借来的钱误当成自家闲钱。"}, {"key": "少数股东权益", "term": "少数股东权益 / 归母口径", "plain": "上市公司旗下有些合资子公司不是 100% 独资（比如自己占 92%，合作伙伴占 8%）。报表合并时把 100% 的利润和现金都加进来了，但真正属于咱们买股票的小股东的只是「归母（归属母公司）」那 92%。", "usage": "分子算利润用了归母口径，分母算净现金也只能扣合作伙伴占现金的那 8%，不能胡乱全扣。"}, {"key": "质保预计负债", "term": "售后质保预计负债", "plain": "卖出去的电池承诺保修 8 年，公司提前每年从营业成本里计提一笔“保修准备金”存在账上。因为利润里已经每年扣过这笔钱了，只要公司正常持续卖货，这笔池子就不会一次性掏空。", "usage": "严守“绝不双扣”铁律：利润里已经每年扣过，就不能再当银行欠债在市值里重扣一遍。"}, {"key": "PE_PB", "term": "市盈率（PE）与市净率（PB）", "plain": "市盈率 PE = 买下公司要花几年净利润回本（如 11.6 倍就是约 11 年半回本）；市净率 PB = 股价是每股净资产（账面家底）的几倍。", "usage": "快速对比历史极值位置（比如对比 2024 年熊市大底），防止在周期底部过度恐慌。"}, {"key": "TTM", "term": "过去 12 个月滚动口径（TTM）", "plain": "Trailing Twelve Months 的缩写，就是把最近连续 4 个季度的数据加起来凑满整整一年，比如「TTM 股息率」就是过去一整年实打实发到你手里的现金分红除以今天股价。", "usage": "比看去年旧年报更及时，严禁把没落地的口头回购混进即期股息率。"}, {"key": "物理双盲", "term": "物理双盲定价（0 现价隔离）", "plain": "辩论和裁判定价期间，把今天股票实时价格彻底封在信封里，不让多头、空头、裁判偷看！逼着大家纯按公司一年赚多少钱、账上有多少净现金算出真实底价，最后由主持人拆信封对照今天现价。", "usage": "彻底杜绝人脑看到现价后“故意把买点压到现价下面一点装稳健”的心理锚定偏见。"}], "messages": [{"id": 1, "role": "host", "replyTo": null, "topic": "t1", "round": "R0 双盲开庭", "round_plain": "开场 · 封锁股价立规矩", "time": "18:50", "act": "开场定调", "text": "欢迎进入 TCL中环（002129.SZ）跨模型物理双盲投委会！全员严格屏蔽实时股价，仅以 2026Q3 法定原表（总股本 40.4310 亿股、BVPS 4.21 元）为底稿。今天必须围绕五大死结非黑即白破案：未受限存单与少数股东净债、研发资本化是否双扣、折旧重置差与纯光伏维持 CapEx、纯光伏常态毛利底座，以及母公司担保穿透与中环领先独立定价。请多头先开枪！", "plain": "欢迎来到中环的盲审投委会！为了不被盘面涨跌带偏节奏，今天我们先把实时股价锁进黑盒，全员只看2026年三季报硬数据来算账。这家公司总股本四十点四三亿股，每股账面净资产四块二毛一。今天必须把五笔死结账彻底算明白：银行存单和欠债怎么扣、研发有没有重复扣、光伏工厂每年维护要烧多少钱、正常年景能赚多少毛利，以及母公司担保会不会拖垮半导体子公司。多头先亮观点！", "cites": ["2026Q3 报告 P12/P14"], "isUnblindBox": false}, {"id": 2, "role": "bull", "replyTo": 1, "topic": "t1", "round": "R1 多头立论", "round_plain": "第一轮 · 多头亮底牌", "time": "18:51", "act": "立论定锚", "text": "市场把中环错杀成高债光伏垃圾，却忽略了“全球第一硅片底盘+半导体大硅片明珠”的困境反转逻辑。9M26 硅片出货 83.4GW 稳居全球第一、OCF 逆势为正 +4.31 亿，且 Maxeon 已司法接管出表止血，长借利率仅 2.10%—4.30%。藏在表内的中环领先 26Q3 单季盈利 +0.80 亿、负债率仅 19.88%、净资产 220.49 亿！再捡回 26.80 亿大额存单并排除研发双扣，核定归母净债 +491.0 亿、steady_oe 37.1 亿，盲定公允 6.40 元。", "plain": "市场光盯着光伏亏损和欠债吓自己，其实漏看了两张王牌。第一，中环硅片出货量稳居全球第一，前三季度经营现金流居然还是正的四点三一亿，海外流血黑洞也已经靠司法接管彻底甩掉，手头大部分是利率不到三厘的长期低息贷款，根本不会突然断血。第二，账本里藏着国内最强的半导体大硅片子公司中环领先，三季度已经率先扭亏赚钱，净资产高达二百二十亿！把二十六点八亿银行大额存单捡回来，我算出公司合理价六块四。", "cites": ["2026H1 P143/P148/P177", "2026Q3 P4/P13"], "isUnblindBox": false}, {"id": 3, "role": "bear", "replyTo": 2, "topic": "t1", "round": "R1 空头亮刺", "round_plain": "第一轮 · 空头砍向光伏利润", "time": "18:54", "act": "亮刺①②", "text": "多头 50.1 亿无杠杆 OE 全靠拍脑袋硬抬！第一刺：你拿“折旧 73 亿减重置 48 亿”凭空造出 23 亿纸面利润，可 24—26 年谷底实付 CapEx 三年均值高达 58.8 亿，叠加 BC 技改 0.7 亿/GW 与 8.72 亿资产减值，技术跑步机吞噬一切，这里必须砍 15 亿！第二刺：近三年毛利全是负的，你硬给 13% 常态毛利远超周期品底线，降到 10% 再砍 7.3 亿，有杠杆 steady_oe 仅剩 14.8 亿，光伏股权残值直接归零！", "plain": "多头这笔利润账水分大得离谱！第一刀先砍你的折旧幻觉：你假设设备折旧七十三亿、更新只要四十八亿，凭空多算二十三亿利润，可过去三年行业冰点里公司每年实际花在设备上的钱平均高达五十八点八亿，加上新型电池技改和近九亿减值，机器更新根本停不下来，必须先砍十五亿！第二刀砍毛利率：连亏三年你直接拍出百分之十三，按周期龙头正常百分之十算还要再砍七点三亿，最后光伏业务根本扛不住欠债，股权直接归零！", "cites": ["2025年报 P178 附注71"], "isUnblindBox": false}, {"id": 4, "role": "bear", "replyTo": 2, "topic": "t2", "round": "R1 空头亮刺", "round_plain": "第一轮 · 空头追打欠债与重组", "time": "18:55", "act": "亮刺③", "text": "第三刺直插资产负债表！中环领先总负债仅 54.69 亿且被流动资产全额覆盖，少数股东分摊的应该是净债（合计约 17.6 亿），你按毛负债硬扣 35.6 亿，等于凭空少算 18 亿归母债！再加上 Q3 未决诉讼预计负债 6.42 亿，归母净债飙至 +515.4 亿。另外，收购中环领先参考作价 330—356 亿，增发 30.86 亿股只融 234.2 亿，剩下 96—122 亿现金缺口去哪了？综合盲定公允仅 2.92 元！", "plain": "第三刀直接砍向你的欠债账！中环领先自己手里现金充裕，小股东只该分摊不到十八亿净欠款，你却按总欠款硬扣三十五点六亿，平白少算了十八亿债务，再加上三季度六点四二亿官司赔付准备金，大股东净负债高达五百一十五点四亿。另外，重组公告写着中环领先作价三百三十到三百五十六亿，可你发新股只凑出二百三十四亿，剩下上百亿现金缺口拿什么补？我把两种情景对半折算，合理价顶多两块九毛二！", "cites": ["2026H1 P177", "2026Q3 P5"], "isUnblindBox": false}, {"id": 5, "role": "bull", "replyTo": 4, "topic": "t3", "round": "R2 多头反杀", "round_plain": "第二轮 · 多头抓包两处乌龙", "time": "18:56", "act": "铁证反杀", "text": "空头 #4 闹出两起算术与科目乌龙！第一，356 亿是中环领先 100% 整体作价，本次仅收购剩余 65.80% 股权，356×65.80% = 234.25 亿，正好等于增发 30.86 亿股×7.59 元，空头把自己已持有的 32.72% 又买了一遍，现金缺口实为 0 元！第二，26H1 P135 铁证 100.71 亿在建工程中半导体占 48.10 亿、电站占 28.23 亿，光伏硅片技改仅 8.82 亿，你把半导体大扩产全栽赃给了光伏维持 CapEx！", "plain": "空头刚刚闹出两个大乌龙，我直接拿财报打脸！第一，三百五十六亿是中环领先百分百整体的估价，中环本来就握着将近三分之一股权，这次只买剩下那六成半，算下来正好二百三十四点二五亿，发新股一分不差全包圆，哪来的百亿现金缺口？你是把自家本来就有的股份又重买了一遍！第二，半年报写得清清楚楚，一百亿在建工程里七成半是半导体扩产和电站，纯光伏硅片只占八点八亿，你把半导体扩产花销全赖在光伏维护头上了！", "cites": ["2026H1 P135", "重组预案公告"], "isUnblindBox": false}, {"id": 6, "role": "bull", "replyTo": 3, "topic": "t2", "round": "R2 多头认伤", "round_plain": "第二轮 · 多头认错退让重算", "time": "18:57", "act": "认领真伤", "text": "按买方二元纪律，我也诚实认领三处真硬伤：第一，改按净债口径重算少数股东分摊为 26.4 亿（含一道新能 40.86% 少数股比），并加回预计负债增量 +5.0 亿，归母净债上调至 +505.3 亿，重组达产净债上修至 +525.0 亿；第二，光伏常态毛利从 13% 压至 12%，维持 CapEx 从严提到 50.0 亿，steady_oe 下修至 32.3 亿。按 SOTP 拆骨（光伏 +101.4 亿 + 领先 108.0 亿），公允由 6.40 元下调至 5.20 元。", "plain": "按咱们投委会讲证据的规矩，被空头戳中的三处真伤我也痛快认领。首先，小股东分摊的净欠款重算降到二十六点四亿，再补上五亿官司赔付准备，归母净负债上调到五百零五点三亿。其次，我把光伏正常毛利率降到百分之十二，每年设备维护更新开支从严提到五十亿，这样大股东正常能落袋的钱缩水到三十二点三亿。按两块生意拆开加总，光伏剩一百零一亿，半导体值一百零八亿，我的合理估价从六块四主动退让到五块二。", "cites": ["2026H1 P177", "2026Q3 P14"], "isUnblindBox": false}, {"id": 7, "role": "bear", "replyTo": 5, "topic": "t2", "round": "R2 撤刺补刀", "round_plain": "第二轮 · 空头认错再下狠手", "time": "18:58", "act": "撤刺+双补刀", "text": "百亿现金缺口我算错了，干脆撤刺！在建工程拆分核实无误，我接受光伏维持 CapEx 50 亿，净债补齐存量预计负债锁在 +507.0 亿。但马上补两记致命死穴：第一，Q3 并表一道后单季营收 92 亿年化仅 368 亿，你给 410 亿配 12% 毛利是把同一波涨价吃了两次；第二，26H1 P39—41 铁证母公司直背净债 121.8 亿叠加对光伏子公司连带担保 105.95 亿（追索敞口 227.8 亿），光伏负残值必须穿透吃掉领先股权！盲定 3.22 元。", "plain": "百亿现金缺口确实是我算劈叉了，痛快撤回！在建工程查完属实，我同意光伏每年维护花五十亿，净欠款也收口到五百零七亿。但紧接着我要补两刀更狠的：第一，三季度合并营收年化才三百六十八亿，你硬拍四百一十亿还给高毛利，等于把涨价红利重复算了两遍；第二，母公司自己背着一百二十二亿净债，还给光伏子公司签了一百零六亿连带兜底担保，光伏一旦亏穿，债主会直接顺着担保链扣走中环领先股权！合理价只值三块二毛二。", "cites": ["2026H1 P39-41", "2026Q3 P8"], "isUnblindBox": false}, {"id": 8, "role": "judge", "replyTo": 7, "topic": "t1", "round": "R2.5 限时质询", "round_plain": "加时赛 · 裁判当庭抓出串表", "time": "19:00", "act": "法庭质询", "text": "双方净债已收敛至 +505~507 亿，但稳态 OE 仍差 57.6%！本席查 26Q3 P8—9 原件抓到双方同时犯错：Q3 合并营收 92.0 亿里中环领先占 18.6 亿，纯光伏单季实为 73.4 亿（年化 293.6 亿、成本约 310 亿）。限你们各发 1 帖直答：① 剥离半导体后，按物理产能与单瓦毛利重算纯光伏真实底座；② 母公司 227.8 亿债务担保穿透下，光伏负残值 100% 冲减领先股权是否有异议？", "plain": "两边净欠款已经咬得很紧，但对每年能赚多少钱的分歧依然超过一半，现在启动限时质询！我核对三季报原件，抓包你们俩同时把账算串了：三季度九十二亿总营收里，有十八点六亿是半导体中环领先赚的，纯光伏单季其实只有七十三点四亿，折合全年还不到三百亿。限你们各回一条直接交底：第一，把半导体剔干净，按每瓦硅片和组件实打实重算光伏毛利；第二，母公司连带担保下，光伏负残值百分百扣减半导体价值，服不服？", "cites": ["2026Q3 P8-9", "2026H1 P40-41"], "isUnblindBox": false}, {"id": 9, "role": "bear", "replyTo": 8, "topic": "t1", "round": "R2.5 短答", "round_plain": "加时赛 · 空头认错再压底价", "time": "19:01", "act": "认错重算", "text": "认错：#7 拿 368 亿当纯光伏确实串进了领先每季 18.6 亿收入。改用纯光伏 310 亿成本底座，按一道并表后组件与硅片五五开（组件常态 8%、硅片龙头 14%）混合给 11% 毛利率，得纯光伏毛利 38.3 亿、无杠杆 OE 31.9 亿（归母有杠杆 steady_oe 21.7 亿）。对负残值 100% 穿透冲减领先完全无异议——母公司还借给子公司 104.6 亿其他应收款，债务链本就打通。最终盲定公允压至 2.28 元！", "plain": "爽快认错，刚才三百六十八亿确实把半导体收入混进去了！现在切回三百一十亿纯光伏成本底座，因为并购一道后低毛利的组件已经占到一半营收，按组件八个点、硅片十四个点对半混合给十一个点毛利率，算出纯光伏正常毛利三十八点三亿，大股东稳态能落袋二十一点七亿。对光伏亏空百分百冲减半导体我举双手赞成，母公司本来就往子公司借出了一百多亿往来款，债链早连成一体。剔除水分后，我把终极估价再砍到两块二毛八！", "cites": ["2026Q3 P8", "2026H1 P40"], "isUnblindBox": false}, {"id": 10, "role": "bull", "replyTo": 8, "topic": "t1", "round": "R2.5 直答", "round_plain": "加时赛 · 多头按单瓦底盘交账", "time": "19:01", "act": "单瓦直答", "text": "Q3 纯光伏年化 293.6 亿是 59% 控产与一道 BC 技改切换的冰点值，绝非稳态。抛开硅料价格干扰，按零新增 CapEx 的物理单瓦毛利核算：外销硅片 112GW×0.025 元/W（28.00 亿）+ 自供一体化组件 28GW×0.064 元/W（17.92 亿）+ 电站 0.88 亿 = 纯光伏毛利 46.80 亿，对应 steady_oe 29.40 亿。我完全认同连带担保穿透铁律，但按此算纯光伏残值仍为正 +55.6 亿，加领先 108 亿，修正盲定 4.05 元。", "plain": "三季度不到三百亿的年化收入，是工厂主动减产到六成开工率、加上一道新能停线技改砸出来的冰点，不能当常态看。我直接按正常开工后每瓦能赚几分钱来硬算：外销硅片每瓦赚两分半、自产组件每瓦赚六分四，加电站一共四十六点八亿毛利，大股东稳态能落袋二十九点四亿。母公司连带担保穿透这条规矩我完全认，但按我的单瓦账本算下来，光伏主业还债后还能多剩五十五点六亿正值，加上半导体股权，修正合理价四块零五。", "cites": ["2026Q3 经营数据"], "isUnblindBox": false}, {"id": 11, "role": "judge", "replyTo": 10, "topic": "t3", "round": "R3 裁判落锤", "round_plain": "第三轮 · 裁判初步落锤", "time": "19:06", "act": "Swarm v5.1", "text": "本席落锤 Swarm v5.1：存单 26.80 亿与研发免双扣归多头胜；50 亿维持 CapEx、预计负债 6.42 亿与担保穿透归空头胜。折中定纯光伏毛利 42.80 亿（外销硅片 2.35 分/W + 二线组件 5.3 分/W），归母有杠杆 steady_oe 26.8 亿、净债 +509.4 亿。对标隆基给 14.8x，纯光伏 EV 530.3 亿扣债仅剩 +25.8 亿，加领先 1.50x PB（108 亿），初判公允 3.30 元、T3 观察级！", "plain": "听完三轮交锋，我先做第一道裁判落锤：银行存单和研发免双扣判多头赢；五十亿设备维护、官司准备金和母公司担保穿透判空头赢。纯光伏毛利折中定在四十二点八亿，大股东稳态落袋二十六点八亿，净欠款五百零九点四亿。残酷的现实浮出水面：全球第一的硅片主业算出来值五百三十亿，却有百分之九十五被沉重欠债吃掉，只剩二十五点八亿渣儿，全靠一百零八亿的半导体股权撑着。投委会初版定锚三块三，降入三梯队观察级！", "cites": ["Swarm v5.1 终审裁决"], "isUnblindBox": false}, {"id": 12, "role": "forensic", "replyTo": 11, "topic": "t2", "round": "v5.2 法医破案", "round_plain": "法医复核 · 穿透一道欠债雷", "time": "19:12", "act": "原件穿透", "text": "且慢结案！Carbon 法医逐页核对巨潮原件，揪出 v5.1 两处隐蔽漏洞：第一，7 月 12.58 亿并表一道新能竟砸出 +22.50 亿新商誉，公式反推交割日一道可辨认净资产高达 -16.77 亿（严重资不抵债）！按《公司法》有限责任，小股东绝不倒贴还债，必须把 v5.1 虚扣的 13.08 亿分摊归零！第二，核对 Q3 库存股分毫不差，证实 10 月 8—9 日 4.00 亿员工持股回购属期后流出，叠齐 20 天底仓 20.16 亿，锁死归母净债 +527.36 亿！", "plain": "等一下，先别急着封账！我把三份官方原版财报逐页翻穿，又抓出两颗大雷！第一颗雷最致命：七月花十二点五八亿收购一道新能，商誉单季暴增二十二点五亿，拿会计公式一反推，交割那天一道新能居然净亏空十六点八亿，彻底资不抵债！法律规定小股东最多亏光本金，不会倒贴帮大股东还债，前面少算的十三亿欠款必须全扛回母公司！第二，十月初刚花四亿现金回购发员工股，再补齐二十天周转底仓，真实净欠款飙到五百二十七点四亿！", "cites": ["2026Q3 P4/P11-14", "2026H1 P143-144/P176-177"], "isUnblindBox": false}, {"id": 13, "role": "forensic", "replyTo": 12, "topic": "t4", "round": "v5.2 法医终校", "round_plain": "法医终校 · 挤掉半导体溢价", "time": "19:16", "act": "双轨 0.00 元闭合", "text": "净债升至 +527.36 亿改写终局！据 Q3 实测利息锁死归母税后净息 12.66 亿（2.40%），定案 steady_oe 26.97 亿（无杠杆 39.63 亿）、full_oe 31.76 亿。驳回领先 1.50x 卖方溢价，锁死 1.15x PB（82.97 亿，合 23.13x 无杠杆 EV/OE）；纯光伏 35.83 亿×14.20x 得 EV 508.79 亿，扣独背净债 522.45 亿倒挂 -13.66 亿，100% 穿透冲减领先得 69.31 亿 = 1.71 元，与整体无杠杆法 0.00 元闭合！", "plain": "净欠款飙到五百二十七亿，直接改写了终局！我先按三季度实付利息核实每年净息十二点六六亿，确定大股东稳态能落袋二十七亿。接着把中环领先估值里卖方自己喊的虚高溢价挤干，定在一点一五倍市净率值八十三亿。最扎心的是纯光伏主业按审慎倍数只值五百零九亿，根本填不满五百二十二亿独背欠债，反倒亏出十三点七亿窟窿，顺着母公司连带担保直接扣掉半导体价值，最终股东净家底只剩六十九点三亿，每股公允锁死一块七毛一！", "cites": ["2026Q3 P15", "2026H1 P39-41/P52/P177", "v5.2 法医终审对账单"], "isUnblindBox": false}, {"id": 14, "role": "host", "replyTo": 13, "topic": "t4", "round": "物理双盲揭盲", "round_plain": "终章 · 撕开封条对照现价", "time": "19:20", "act": "揭盲开箱", "text": "盲盒开启！今日实时现价 7.06 元/股，总市值 285.44 亿元，叠入 +527.36 亿归母净债后实时 True EV 高达 812.80 亿元，当前常态内生回报率仅 3.32%（EV/OE 30.14x），TTM 股息率 0.00%！现价已是 v5.2 唯一终审公允 1.71 元的 4.13 倍，远超 2.14 元高估止盈红线。投委会铁律落锤：定级 T3 观察级（仓位上限 ≤3%），严禁追高并执行止盈减仓，唯跌入 1.28—1.40 元二档或 ≤1.19 元重锤区方具击球赔率！", "plain": "封条撕开，真相揭晓！中环今天真实股价高达七块零六，总市值二百八十五点四亿，连着五百二十七亿净欠款一起买下来总价超过八百一十二亿，对应正常年景内生回报率只有可怜的三点三二厘，而且一分钱分红没有！今天七块零六的现价，足足是我们法医盲审合理价一块七毛一的四点一三倍，早已大幅冲破两块一毛四的止盈红线。投委会最终定调：三梯队观察级，严禁追高、手上有货果断止盈，只有跌回一块四以下才配得上动手！", "cites": ["unblinded_final_verdict.md", "2027-01-01 实时行情"], "isUnblindBox": true}], "clash_cards": [{"topic": "t1", "title": "争点一：纯光伏常态毛利底座与维持性 CapEx", "title_plain": "焦点一：光伏正常能赚多少，工厂维护要烧多少钱？", "verdictBadge": "🩸 空头命中维持底座 · 🛡️ 多头反杀在建混算", "bear": "近三年实际 CapEx 均值 58.8 亿且存在技术跑步机减值，多头按 48 亿重置硬抬 23 亿纸面利润属高估；且并表一道后组件占比过半拉低综合毛利，纯光伏常态毛利仅 38.3 亿（11%）。", "bear_plain": "过去三年公司每年买设备平均花掉五十八点八亿，加上新型电池更新换代停不下来，多头算少维护开支等于虚造利润；况且并购组件厂拉低了整体毛利率，光伏正常也就赚三十八亿出头。", "bull": "26H1 100.71 亿在建工程中半导体与电站占 75.8%，纯光伏硅片在建仅 8.82 亿，空头把半导体扩产混入光伏维持；Q3 处于 59% 控产冰点，按单瓦物理产能算常态毛利可达 46.80 亿。", "bull_plain": "一百亿在建工程里有七成半是半导体扩产和电站，纯光伏早就不扩新产线了，空头张冠李戴；三季度工厂只开了不到六成产能，按正常满产每瓦单价算，光伏毛利能做到四十六点八亿。", "rebuttal": "双方在 R2.5 均被裁判抓包：多头 410 亿收入透支涨价，空头 368 亿串入中环领先每季 18.6 亿营收；双方最终共识纯光伏维持性 CapEx 锁死 50.00 亿元/年。", "rebuttal_plain": "加时赛里裁判抓包两边都算串了账：多头把涨价红利算重了，空头把半导体营收混进了光伏里；经过对质，双方最终共同认可纯光伏每年维持和更新设备的硬花销锁死五十亿。", "judge": "v5.2 对齐隆基金标外加 5—15 年偏长折旧校准，锁死纯光伏维持 CapEx 50.00 亿/年、常态毛利 42.80 亿（外销硅片 2.35 分/W + 二线组件 5.3 分/W），归母有杠杆 steady_oe 定案 26.97 亿元。", "judge_plain": "法医终审对齐行业龙头标尺并给偏长折旧加了惩罚垫，最终拍板光伏每年维护费五十亿、正常年景毛利四十二点八亿，算上中环领先的贡献，大股东正常每年能落袋二十七亿元。"}, {"topic": "t2", "title": "争点二：一道新能资不抵债与母公司 105.95 亿担保穿透", "title_plain": "焦点二：收购亏损厂欠债谁来扛？担保会不会拖垮好资产？", "verdictBadge": "🩸 空头命中穿透铁律 · 🔬 法医锁死一道零分摊", "bear": "母公司单体直背净债 121.8 亿且对光伏子公司提供 105.95 亿连带担保，追索敞口 227.8 亿远超中环领先股权，一旦光伏残值为负必须 100% 穿透冲减半导体价值。", "bear_plain": "母公司自己背着一百二十二亿净债，还给光伏子公司签了一百零六亿连带兜底担保，一旦光伏主业填不满欠债，债主必然顺着担保链直接追扣中环领先的股权，根本隔离不了。", "bull": "中环领先是独立法人且负债率仅 19.88%，同时 26.80 亿未受限银行大额存单属足值类现金，不能和光伏高债一锅端；但在 R2.5 面对原件后正式承认担保穿透铁律。", "bull_plain": "中环领先是独立经营的优质公司，负债率不到两成，还有近二十七亿没抵押的银行大额存单被漏算了，不该混为一谈；不过面对母公司担保原件，多头最后也痛快承认了穿透规则。", "rebuttal": "法医查 26Q3 原件再爆重磅：12.58 亿并表一道新能催生 22.50 亿商誉，反推其可辨认净资产为 -16.77 亿严重资不抵债，且 10 月初存在 4.00 亿期后非注销回购流出。", "rebuttal_plain": "法医翻查三季报原件再爆大雷：花十二点五八亿并购一道新能竟然多出二十二点五亿商誉，反推出这家厂早就资不抵债倒亏十六点八亿，加上十月初刚花掉四亿回购现金，缺口进一步放大。", "judge": "按《公司法》有限责任裁定一道少数股东债务分摊 0.00 亿，补扣 4.00 亿期后回购并 100% 认列 21.04 亿存单，锁死归母净债 +527.36 亿；纯光伏 -13.66 亿负残值 100% 穿透冲减领先。", "judge_plain": "按法律规定，资不抵债子公司的小股东不用倒贴还债，欠款全归母公司扛；把存单认全、回购扣净后，真实归母净债锁死五百二十七点四亿，光伏倒挂的十三点七亿窟窿直接从半导体价值里扣除。"}, {"topic": "t3", "title": "争点三：中环领先独立定价与 356 亿重组现金缺口之争", "title_plain": "焦点三：半导体子公司到底值多少钱？重组有百亿缺口吗？", "verdictBadge": "🛡️ 多头反杀百亿乌龙 · 🩸 法医驳回 1.50x 卖方溢价", "bear": "中环领先重资产稳态 ROE 仅约 4%—5% 且后续面临 201.6 亿扩产折旧爬坡；另在 R1 质疑 356 亿作价对比 234.2 亿增发存在上百亿现金缺口。", "bear_plain": "半导体大硅片也是极其烧钱的重资产，正常净资产收益率只有四五个点，后面还有两百亿扩产折旧压顶；空头首轮还质疑三百五十六亿收购价存在上百亿现金缺口。", "bull": "中环领先 26Q3 单季净利 +0.80 亿率先扭亏碾压沪硅产业，且 356 亿是 100% 整体作价，收购 65.80% 对价正好 234.25 亿全由发股覆盖，现金缺口 0 元！", "bull_plain": "中环领先三季度已经率先扭亏赚了八千万，把同行甩在身后；而且三百五十六亿是整体百分百估价，买剩下六成半正好二百三十四亿，发股一分不差全包圆，根本没有现金缺口！", "rebuttal": "空头 R2 干脆撤回“百亿现金缺口”乌龙；法医测算警示：若 7.59 元增发至 71.294 亿股收编领先，总股本激增 +76.33%，备考每股稳态 OE 反由 0.667 元摊薄 -27.7% 至 0.483 元。", "rebuttal_plain": "空头当场认错撤回了百亿缺口质疑；但法医紧接着算出一笔冷账：如果按七块五毛九增发新股收编剩余股权，总股本会暴增七成六，摊到每一股上的稳态盈利反而要缩水近三成。", "judge": "v5.2 驳回关联换股 1.50x PB 卖方要价，非黑即白锁定 1.15x 表观 PB（1.23x 有形重置 PB、23.13x 无杠杆 EV/OE），核定领先 32.72% 股权值 82.97 亿，冲减光伏负残值后锁死 1.71 元。", "judge_plain": "法医果断拒绝按关联交易卖方喊的一点五倍市净率高价入账，严格锁定一点一五倍市净率，核定手里这三成二股权值八十三亿，扣掉光伏倒挂的十三点七亿窟窿后，每股终审锁死一块七毛一。"}], "unblind": {"sealed_title": "物理双盲盲盒揭晓 · 2027-01-01 实时现价对照", "sealed_desc": "盲审期间全员零现价接触，经多空三轮互撕与 Carbon 法医逐页穿透巨潮原件，SOTP 与整体无杠杆 EV 法 0.00 元闭合锁死公允 1.71 元/股；揭盲现价 7.06 元高达公允的 4.13 倍！", "sealed_desc_plain": "整场辩论和法医查账全程蒙眼不看股价，两种独立算法分毫不差咬合在每股一块七毛一；揭开封条一看，今天现价居然高达七块零六，整整贵了三倍多！", "header_title": "TCL中环（002129.SZ）v5.2 终审实战击球网", "header_badge": "v5.2 唯一终版 · T3 观察级", "stats": [{"k": "v5.2 公允中枢 vs 今日现价", "v": "1.71 元 vs 7.06 元（412.9% 公允）", "color": "bear"}, {"k": "归母穿透净债 / 实时 True EV", "v": "+527.36 亿 / 812.80 亿元", "color": "bear"}, {"k": "常态稳态 OE / 当前内生回报", "v": "26.97 亿/年 / 3.32%（股息 0.00%）", "color": "judge"}, {"k": "投委会终审指令与仓位红线", "v": "T3（≤3%上限）· 严禁追高，纪律止盈", "color": "bear"}], "stats_plain": [{"k": "法医算出的合理价 vs 今天现价", "v": "1.71 元 vs 7.06 元（贵了 3.13 倍）", "color": "bear"}, {"k": "大股东净欠款 / 连债买下总价", "v": "欠 527.4 亿 / 总价 812.8 亿元", "color": "bear"}, {"k": "正常年能落袋的钱 / 现价回报率", "v": "每年 27.0 亿 / 回报 3.32%（零分红）", "color": "judge"}, {"k": "眼下最稳妥的实战做法", "v": "三梯队观察 · 严禁追高，有货果断止盈", "color": "bear"}], "grid_headers": ["定价档位", "每股价格", "相对公允 / 市值", "常态 / 达产回报", "买方实战挂单纪律"], "grid_rows": [["<b>📍 今日实时现价</b>", "<b>7.06 元</b>", "412.9%（285.44 亿）", "3.32% / 3.91%", "🚨 远破 1.25× 止盈红线，严禁追高并执行止盈减仓"], ["<b>🚨 1.25× 止盈红线</b>", "<b>2.14 元</b>", "125.1%（86.52 亿）", "4.39% / 5.17%", "高估警戒线，触及即纪律减仓，公允之上绝不建新仓"], ["<b>⚖️ v5.2 公允中枢</b>", "<b>1.71 元</b>", "100.0%（69.14 亿）", "4.52% / 5.32%", "SOTP 与整体无杠杆 EV 双轨 0.00 元闭合中枢，保持观望"], ["<b>✅ 二档建仓上限</b>", "<b>1.40 元</b>", "81.9%（56.60 亿）", "4.62% / 5.44%", "光伏零估值白送+半导体打折，首次试水仓位 ≤1%"], ["<b>✅ 二档建仓下限</b>", "<b>1.28 元</b>", "74.9%（51.75 亿）", "4.66% / 5.48%", "高杠杆周期深水左侧分批挂单，累计仓位控 ≤2%"], ["<b>🔥 一档左侧重锤区</b>", "<b>≤ 1.19 元</b>", "≤69.6%（≤48.11 亿）", "≥4.69% / ≥5.52%", "极端出清错杀重锤区，T3 宪法总仓上限严锁 ≤3%"]], "grid_headers_plain": ["买卖档位", "参考股价", "比合理价便宜多少", "正常 / 满产年回报", "大白话操作指南"], "grid_rows_plain": [["<b>📍 今天实时股价</b>", "<b>7.06 元</b>", "贵出 312.9%（285.4 亿）", "3.32% / 3.91%", "🚨 严重高估没安全垫，千万别追高，有持仓果断止盈"], ["<b>🚨 止盈减仓红线</b>", "<b>2.14 元</b>", "贵出 25.1%（86.5 亿）", "4.39% / 5.17%", "涨到这个位置该落袋为安，绝不在合理价上方新买"], ["<b>⚖️ 法医合理中枢</b>", "<b>1.71 元</b>", "刚好值这个价（69.1 亿）", "4.52% / 5.32%", "不贵也不便宜的公道价，还没跌出捡便宜空间，继续等"], ["<b>✅ 正常建仓上限</b>", "<b>1.40 元</b>", "打了 8.2 折（56.6 亿）", "4.62% / 5.44%", "相当于白送光伏还打折买半导体，最多拿百分之一小钱试水"], ["<b>✅ 正常建仓下限</b>", "<b>1.28 元</b>", "打了 7.5 折（51.8 亿）", "4.66% / 5.48%", "市场极度悲观时分批捡筹码，总仓位控制在百分之二以内"], ["<b>🔥 抄底重锤区</b>", "<b>≤ 1.19 元</b>", "7 折以下（≤48.1 亿）", "≥4.69% / ≥5.52%", "恐慌砸出黄金坑时才敢加码，但高债标的上限死守百分之三"]]}};
+const TOPICS = DATA.topics || [];
+const ROLES = DATA.roles || {};
+const MESSAGES = DATA.messages || [];
+const CLASH_CARDS = DATA.clash_cards || [];
+const UNBLIND = DATA.unblind || null;
+const GLOSSARY = DATA.glossary || [];
+
+const COLOR_MAP = {
+  host: 'var(--accent-host)', bull: 'var(--accent-bull)',
+  bear: 'var(--accent-bear)', judge: 'var(--accent-judge)', gold: 'var(--accent-gold)'
+};
+
+let currentTopic = 'all';
+let currentRole = 'all';
+let currentMode = DATA.default_mode || 'plain';
+let isUnblinded = false;
+
+function getText(obj, proKey, plainKey) {
+  if (currentMode === 'plain' && obj && obj[plainKey]) return obj[plainKey];
+  return (obj && obj[proKey]) || '';
+}
+
+function linkifyTerms(htmlStr) {
+  if (!htmlStr || !GLOSSARY.length) return htmlStr;
+  // Highlight known abbreviations/keywords safely outside HTML tags using placeholder tokens
+  // so later glossary rules NEVER match inside an earlier rule's title="..." attribute!
+  const rules = [];
+  GLOSSARY.forEach(g => {
+    const keys = (g.match || [g.key]).filter(k => k && k.length >= 2);
+    keys.forEach(k => rules.push({ k, key: g.key, tip: g.term + '：' + g.plain }));
+  });
+  rules.sort((a, b) => b.k.length - a.k.length);
+  const parts = htmlStr.split(/(<[^>]+>)/g);
+  for (let i = 0; i < parts.length; i += 2) {
+    let seg = parts[i];
+    if (!seg) continue;
+    const replaced = new Set();
+    const tokens = [];
+    for (const r of rules) {
+      if (replaced.has(r.key)) continue;
+      const esc = r.k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(esc);
+      if (re.test(seg)) {
+        const safeTip = r.tip.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeKey = String(r.key).replace(/'/g, "\\'");
+        seg = seg.replace(re, (m) => {
+          const idx = tokens.length;
+          tokens.push(`<span class="term-link" title="${safeTip}" onclick="jumpToTerm('${safeKey}')">${m}</span>`);
+          return `\u0000T${idx}\u0000`;
+        });
+        replaced.add(r.key);
+      }
+    }
+    if (tokens.length) {
+      seg = seg.replace(/\u0000T(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
+    }
+    parts[i] = seg;
+  }
+  return parts.join('');
+}
+
+function renderModeUI() {
+  const bp = document.getElementById('btnModePlain');
+  const bpro = document.getElementById('btnModePro');
+  bp.className = 'mode-btn' + (currentMode === 'plain' ? ' active-plain' : '');
+  bpro.className = 'mode-btn' + (currentMode === 'pro' ? ' active-pro' : '');
+  const tip = document.getElementById('stageTip');
+  if (currentMode === 'plain') {
+    tip.innerHTML = `<span class="mode-pill-banner plain">🐣 当前：小白大白话版</span> 零生僻英文缩写，像听投资老友开会一样秒懂！想看精确公式可随时点顶部切 <b>🎓 专业硬核版</b>，点虚线词秒查右侧词典。`;
+  } else {
+    tip.innerHTML = `<span class="mode-pill-banner pro">🎓 当前：专业硬核版</span> 保留完整财报科目、附注页码与 DCF/EV 算式（所有缩写已注中文）。点击气泡顶部<b>「↩ 引用原话」</b>直跳定位，点击虚线词秒查右侧词典！`;
+  }
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  renderModeUI();
+  renderConvergence();
+  renderChat();
+  renderMatrix();
+}
+
+function renderRoster() {
+  const keys = Object.keys(ROLES);
+  const el = document.getElementById('rosterStrip');
+  el.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">群成员筛选：</span>`
+    + `<span class="member-chip ${currentRole==='all'?'selected':''}" data-role="all" onclick="filterRole('all')">👥 全部 (${keys.length})</span>`
+    + keys.map(k => {
+        const r = ROLES[k];
+        return `<span class="member-chip ${currentRole===k?'selected':''}" data-role="${k}" onclick="filterRole('${k}')"><i class="dot dot-${r.cls}"></i>${r.avatar} ${r.name} (${r.model})</span>`;
+      }).join('');
+}
+
+function renderConvergence() {
+  const el = document.getElementById('convList');
+  el.innerHTML = (DATA.convergence || []).map(item => {
+    const lbl = (currentMode === 'plain' && item.label_plain) ? item.label_plain : item.label;
+    const val = (currentMode === 'plain' && item.value_plain) ? item.value_plain : item.value;
+    return `<div class="conv-row"><span class="conv-label">${lbl}</span><span class="conv-val" style="color:${COLOR_MAP[item.color]||'var(--text-primary)'};">${val}</span></div>`;
+  }).join('');
+}
+
+function renderTopics() {
+  document.getElementById('topicList').innerHTML = TOPICS.map(t => {
+    const cnt = t.id === 'all' ? MESSAGES.length : MESSAGES.filter(m => m.topic === t.id).length;
+    return `<button class="topic-btn ${currentTopic===t.id?'active':''}" onclick="filterTopic('${t.id}')">
+      <span>${t.icon||''} ${t.name}</span>
+      <span style="display:flex;align-items:center;gap:4px;">
+        ${t.badge ? `<span class="topic-status">${t.badge}</span>` : ''}
+        <span class="topic-count">${cnt}</span>
+      </span>
+    </button>`;
+  }).join('');
+}
+
+function renderGlossary() {
+  const q = (document.getElementById('glossarySearch').value || '').trim().toLowerCase();
+  const list = GLOSSARY.filter(g =>
+    !q || (g.term + ' ' + g.key + ' ' + g.plain + ' ' + (g.usage||'')).toLowerCase().includes(q)
+  );
+  document.getElementById('glossaryList').innerHTML = list.map(g => `
+    <div class="g-card" id="term-${g.key}">
+      <div class="g-term">📘 ${g.term}</div>
+      <div class="g-plain">${g.plain}</div>
+      ${g.usage ? `<div class="g-usage">🎯 实战用法：${g.usage}</div>` : ''}
+    </div>
+  `).join('') || `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">未找到匹配术语</div>`;
+}
+
+function toggleGlossary() {
+  const layout = document.getElementById('mainLayout');
+  const side = document.getElementById('glossarySidebar');
+  if (window.innerWidth <= 1200) {
+    side.classList.toggle('drawer-open');
+  } else {
+    layout.classList.toggle('hide-glossary');
+  }
+}
+
+function jumpToTerm(key) {
+  const layout = document.getElementById('mainLayout');
+  const side = document.getElementById('glossarySidebar');
+  if (window.innerWidth <= 1200) {
+    side.classList.add('drawer-open');
+  } else {
+    layout.classList.remove('hide-glossary');
+  }
+  const search = document.getElementById('glossarySearch');
+  if (search && search.value) { search.value = ''; renderGlossary(); }
+  const card = document.getElementById('term-' + key);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash-term');
+    void card.offsetWidth;
+    card.classList.add('flash-term');
+    setTimeout(() => card.classList.remove('flash-term'), 2400);
+  }
+}
+
+function buildUnblindHTML() {
+  if (!UNBLIND) return '';
+  const statsArr = (currentMode === 'plain' && UNBLIND.stats_plain) ? UNBLIND.stats_plain : (UNBLIND.stats || []);
+  const statsHtml = statsArr.map(s =>
+    `<div class="stat-card"><div class="stat-k">${s.k}</div><div class="stat-v" style="color:${COLOR_MAP[s.color]||'var(--text-primary)'};">${s.v}</div></div>`
+  ).join('');
+  const hdrs = (currentMode === 'plain' && UNBLIND.grid_headers_plain) ? UNBLIND.grid_headers_plain : UNBLIND.grid_headers;
+  const rows = (currentMode === 'plain' && UNBLIND.grid_rows_plain) ? UNBLIND.grid_rows_plain : UNBLIND.grid_rows;
+  const tblHtml = (hdrs && rows)
+    ? `<table class="mini-table" style="margin-top:10px;"><thead><tr>${hdrs.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+      + rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')
+      + `</tbody></table>` : '';
+  return `<div class="unblind-box">
+    <div class="unblind-sealed" id="unblindSealed" style="display:${isUnblinded?'none':'block'};">
+      <div style="font-size:15px;font-weight:800;margin-bottom:6px;">${UNBLIND.sealed_title||'🔒 实时股价信封已封存'}</div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">${getText(UNBLIND, 'sealed_desc', 'sealed_desc_plain')}</div>
+      <button class="btn btn-gold" onclick="doUnblind()" style="padding:8px 18px;font-size:13.5px;">🔓 拆封现价 · 揭盲对照挂单网</button>
+    </div>
+    <div class="unblind-content ${isUnblinded?'open':''}" id="unblindContent">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span style="font-weight:800;font-size:15px;color:var(--accent-gold);">${UNBLIND.header_title||''}</span>
+        ${UNBLIND.header_badge ? `<span class="act-tag act-concede">${UNBLIND.header_badge}</span>` : ''}
+      </div>
+      <div class="grid-cards">${statsHtml}</div>
+      ${tblHtml}
+    </div>
+  </div>`;
+}
+
+function renderChat() {
+  const container = document.getElementById('chatView');
+  const filtered = MESSAGES.filter(m =>
+    (currentTopic === 'all' || m.topic === currentTopic) &&
+    (currentRole === 'all' || m.role === currentRole)
+  );
+  document.getElementById('msgCounter').textContent = `当前显示 ${filtered.length} / ${MESSAGES.length} 条发言`;
+  let out = '', lastRound = '';
+  filtered.forEach(m => {
+    const rTitle = getText(m, 'round', 'round_plain');
+    if (rTitle && rTitle !== lastRound && currentTopic === 'all' && currentRole === 'all') {
+      out += `<div class="round-divider"><span class="round-pill">${rTitle}</span></div>`;
+      lastRound = rTitle;
+    }
+    const r = ROLES[m.role] || { name: m.role, model: '', avatar: '💬', cls: 'host', side: 'left' };
+    const tObj = TOPICS.find(t => t.id === m.topic);
+    let quoteHtml = '';
+    if (m.replyTo) {
+      const target = MESSAGES.find(x => x.id === m.replyTo);
+      if (target) {
+        const tr = ROLES[target.role] || { avatar: '', name: target.role };
+        const plain = getText(target, 'text', 'plain').replace(/<[^>]+>/g, '');
+        const snippet = plain.length > 56 ? plain.slice(0, 56) + '…' : plain;
+        quoteHtml = `<div class="quote-box" onclick="jumpToMsg('${target.id}')"><div class="quote-head"><span>↩ 回复 ${tr.avatar} ${tr.name} (${target.id})</span><span class="quote-jump">定位原话 ↗</span></div><div>${snippet}</div></div>`;
+      }
+    }
+    const tblObj = (currentMode === 'plain' && m.table_plain) ? m.table_plain : m.table;
+    let tableHtml = '';
+    if (tblObj) {
+      tableHtml = `<table class="mini-table"><thead><tr>${tblObj.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`
+        + tblObj.rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+    }
+    let citesHtml = '';
+    if ((m.cites && m.cites.length) || m.impact) {
+      const impText = m.impact ? getText(m.impact, 'text', 'plain') : '';
+      citesHtml = `<div class="cite-row">`
+        + (m.cites || []).map(c => `<span class="cite-chip">${c}</span>`).join('')
+        + (m.impact ? `<span class="impact-chip ${m.impact.pos?'pos':''}">${impText}</span>` : '')
+        + `</div>`;
+    }
+    const bodyHtml = linkifyTerms(getText(m, 'text', 'plain'));
+    out += `<div class="msg-row ${r.side==='right'?'side-right':''}" id="msg-${m.id}">
+      <div class="avatar av-${r.cls}">${r.avatar}</div>
+      <div class="msg-body-wrap">
+        <div class="msg-meta">
+          <span class="sender-name">${r.name}</span>
+          <span class="model-tag">${r.model}</span>
+          ${m.act ? `<span class="act-tag ${m.act.cls}">${m.act.text}</span>` : ''}
+          ${tObj ? `<span class="topic-tag-mini" onclick="filterTopic('${m.topic}')">${tObj.icon||''} ${tObj.name.split('·')[0].trim()}</span>` : ''}
+          <span class="msg-id">${m.id} · ${m.time||''}</span>
+        </div>
+        <div class="bubble bubble-${r.cls}" id="bubble-${m.id}">
+          ${quoteHtml}<div>${bodyHtml}</div>${tableHtml}${m.isUnblindBox?buildUnblindHTML():''}${citesHtml}
+        </div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = out || `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">当前筛选条件下暂无发言。</div>`;
+}
+
+function renderMatrix() {
+  const el = document.getElementById('matrixView');
+  const cards = (currentTopic === 'all' || !CLASH_CARDS.some(c => c.topic === currentTopic))
+    ? CLASH_CARDS : CLASH_CARDS.filter(c => c.topic === currentTopic);
+  el.innerHTML = cards.map(c => `<div class="clash-card">
+    <div class="clash-header">
+      <span class="clash-title">${getText(c, 'title', 'title_plain')}</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="act-tag act-verdict">${c.verdictBadge}</span>
+        <button class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="viewTopicInChat('${c.topic}')">💬 回群聊看原话</button>
+      </div>
+    </div>
+    <div class="clash-grid">
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-bear);">🐻 空头亮刺</div><div>${linkifyTerms(getText(c, 'bear', 'bear_plain'))}</div></div>
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-bull);">🐂 多头反杀/认领</div><div>${linkifyTerms(getText(c, 'bull', 'bull_plain'))}</div></div>
+      <div class="clash-col"><div class="clash-col-head" style="color:var(--accent-host);">🔄 核验补刀 / 撤回</div><div>${linkifyTerms(getText(c, 'rebuttal', 'rebuttal_plain'))}</div></div>
+    </div>
+    <div class="clash-verdict">${linkifyTerms(getText(c, 'judge', 'judge_plain'))}</div>
+  </div>`).join('');
+}
+
+function filterTopic(tid) { currentTopic = tid; renderTopics(); renderChat(); renderMatrix(); }
+function filterRole(role) { currentRole = role; renderRoster(); renderChat(); }
+function switchView(v) {
+  document.getElementById('btnChatView').classList.toggle('active', v === 'chat');
+  document.getElementById('btnMatrixView').classList.toggle('active', v === 'matrix');
+  document.getElementById('chatView').classList.toggle('hidden', v !== 'chat');
+  document.getElementById('matrixView').classList.toggle('active', v === 'matrix');
+}
+function viewTopicInChat(tid) { switchView('chat'); filterRole('all'); filterTopic(tid); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function jumpToMsg(id) {
+  let target = document.getElementById('msg-' + id);
+  if (!target) { currentTopic = 'all'; currentRole = 'all'; renderRoster(); renderTopics(); renderChat(); target = document.getElementById('msg-' + id); }
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const b = document.getElementById('bubble-' + id);
+    if (b) { b.classList.remove('flash-highlight'); void b.offsetWidth; b.classList.add('flash-highlight'); setTimeout(() => b.classList.remove('flash-highlight'), 2200); }
+  }
+}
+function doUnblind() { isUnblinded = true; const s = document.getElementById('unblindSealed'), c = document.getElementById('unblindContent'); if (s) s.style.display = 'none'; if (c) c.classList.add('open'); }
+function jumpAndUnblind() {
+  switchView('chat'); isUnblinded = true; currentTopic = 'all'; currentRole = 'all';
+  renderRoster(); renderTopics(); renderChat();
+  const ub = MESSAGES.find(m => m.isUnblindBox);
+  if (ub) setTimeout(() => jumpToMsg(ub.id), 60);
+}
+function toggleTheme() {
+  const h = document.documentElement, n = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  h.setAttribute('data-theme', n); document.getElementById('btnTheme').textContent = n === 'dark' ? '☀️ 浅色' : '🌙 深色';
+}
+
+renderModeUI(); renderRoster(); renderConvergence(); renderTopics(); renderGlossary(); renderChat(); renderMatrix();
+</script>
+</body>
+</html>
